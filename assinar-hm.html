@@ -322,14 +322,15 @@
                 elFranquia.textContent = '';
             }
             if (!itens.length && franquia > 0) {
-                elTotal.textContent = 'Total a assinar: ' + moeda(franquia);
+                elTotal.textContent = 'TOTAL: ' + moeda(franquia);
             } else if (itens.length && franquia > 0) {
-                elTotal.textContent = 'Total serviço: ' + moeda(total) +
-                    ' · Franquia: ' + moeda(franquia);
+                elTotal.textContent = 'Peças / serviços: ' + moeda(total) +
+                    ' · Franquia: ' + moeda(franquia) +
+                    ' · TOTAL: ' + moeda(total + franquia);
             } else if (!itens.length && !franquia) {
                 elTotal.textContent = '';
             } else {
-                elTotal.textContent = 'Total: ' + moeda(total);
+                elTotal.textContent = 'TOTAL: ' + moeda(total);
             }
 
             var cardOs = document.getElementById('cardDespOs');

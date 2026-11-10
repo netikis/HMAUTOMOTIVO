@@ -209,8 +209,8 @@
             var labelT = document.getElementById('labelTotalOs');
             if (linhaF) linhaF.style.display = seguro ? '' : 'none';
             if (subF) subF.textContent = moeda(franquia);
-            if (labelT) labelT.textContent = seguro ? 'Total serviço (cliente)' : 'Valor total';
-            document.getElementById('atTotal').textContent = moeda(pecas + mao);
+            if (labelT) labelT.textContent = seguro ? 'Total cliente (peças + franquia)' : 'Valor total';
+            document.getElementById('atTotal').textContent = moeda(pecas + mao + (seguro ? franquia : 0));
         }
 
         function atualizarUITipoOrcamento() {
@@ -363,7 +363,7 @@
                 maoObra: mao,
                 totalPecas: pecas,
                 totalCustoPecas: custoPecas,
-                total: pecas + mao,
+                total: pecas + mao + (tipoOrc === 'seguro' ? franquia : 0),
                 atualizadoEm: new Date().toISOString()
             };
             if (id) {

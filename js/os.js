@@ -418,7 +418,7 @@
                 blocosExtra +=
                     '<div class="nota-bloco compacto"><div class="tit verde">Franquia</div>' +
                     '<div class="nota-valores-pad compacto">' +
-                    htmlItensNotaSeguro([], { interno: !!opts.modoInternoSeguro, franquia: a.franquia, exportItens: { franquia: true, mao: false, pecas: false } }) +
+                    '<div class="nota-total compacto">FRANQUIA (cliente): ' + moeda(Number(a.franquia) || 0) + '</div>' +
                     '</div></div>';
             }
             if (exp.despesasEscritorio) {
@@ -428,14 +428,23 @@
                     htmlTabelaDespesasExport(despEsc, 'Nenhuma despesa de escritório nesta OS.') +
                     '</div>';
             }
-            var somaTotal = somarItensExport(itensNota, exp);
-            if (!(somaTotal > 0) && exp.pecas && exp.mao && Number(a.total) > 0) {
-                somaTotal = Number(a.total) || 0;
+            var somaItens = somarItensExport(itensNota, exp);
+            if (!(somaItens > 0)) {
+                if (exp.pecas) somaItens += Number(a.totalPecas) || 0;
+                if (exp.mao) somaItens += Number(a.maoObra) || 0;
             }
+            var franquiaPdf = exp.franquia ? (Number(a.franquia) || 0) : 0;
+            var somaTotal = somaItens + franquiaPdf;
             if (somaTotal > 0) {
+                var detalheTotal = '';
+                if (franquiaPdf > 0 && somaItens > 0) {
+                    detalheTotal = '<div class="nota-subtotais compacto">Peças / serviços: <strong>' + moeda(somaItens) +
+                        '</strong> · Franquia: <strong>' + moeda(franquiaPdf) + '</strong></div>';
+                }
                 blocosExtra +=
                     '<div class="nota-bloco compacto"><div class="tit verde">Total</div>' +
                     '<div class="nota-valores-pad compacto">' +
+                    detalheTotal +
                     '<div class="nota-total compacto nota-total-geral">TOTAL: ' + moeda(somaTotal) + '</div>' +
                     '</div></div>';
             }
@@ -882,8 +891,9 @@
             var totalItens = itensFiltrados.reduce(function (s, it) {
                 return s + (Number(it.valor) || 0);
             }, 0);
-            if (!(totalItens > 0) && exp.pecas && exp.mao && Number(a.total) > 0) {
-                totalItens = Number(a.total) || 0;
+            if (!(totalItens > 0)) {
+                if (exp.pecas) totalItens += Number(a.totalPecas) || 0;
+                if (exp.mao) totalItens += Number(a.maoObra) || 0;
             }
             var franquiaShow = exp.franquia ? (Number(a.franquia) || 0) : 0;
             var despOs = exp.despesasOs ? despesasFolhaDaOs(a.id) : [];
@@ -917,7 +927,7 @@
                 seguradora: exp.notaSeguro ? (a.seguradora || '') : '',
                 sinistro: exp.notaSeguro ? (a.sinistro || '') : '',
                 itens: itensFiltrados,
-                total: totalItens,
+                total: totalItens + franquiaShow,
                 franquia: franquiaShow,
                 despesasOs: despOs.map(function (d) {
                     return {
