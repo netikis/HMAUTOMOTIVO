@@ -100,9 +100,9 @@
                 '.nota-espelho{background:#fff;color:#111;max-width:100%;overflow:visible;}' +
                 '.nota-topo{text-align:center;border-bottom:2px solid #0d3d6e;padding-bottom:8pt;margin-bottom:10pt;}' +
                 '.nota-topo-linha{width:100%;border-collapse:collapse;table-layout:fixed;}' +
-                '.nota-topo-logo{width:42%;vertical-align:middle;padding:0 8pt 0 0;}' +
-                '.nota-topo-logo img{display:block;width:100%;max-width:100%;max-height:32mm;height:auto;object-fit:contain;object-position:left center;}' +
-                '.nota-topo-dados{width:58%;vertical-align:middle;text-align:left;font-size:9.5pt;line-height:1.3;color:#000;}' +
+                '.nota-topo-logo{width:38%;vertical-align:middle;padding:0 10pt 0 0;}' +
+                '.nota-topo-logo img{display:block;width:auto;height:auto;max-width:240px;max-height:72px;object-fit:contain;object-position:left center;}' +
+                '.nota-topo-dados{width:62%;vertical-align:middle;text-align:left;font-size:9.5pt;line-height:1.3;color:#000;}' +
                 '.nota-topo-dados .linha{display:block;white-space:normal;overflow-wrap:anywhere;word-break:break-word;color:#000;}' +
                 '.nota-topo-dados .linha-end{font-size:9pt;}' +
                 '.nota-topo-dados .linha-tel{font-weight:600;}' +
@@ -121,9 +121,9 @@
                 '.nota-itens,.nota-tabela-desp{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9pt;}' +
                 '.nota-itens th,.nota-itens td,.nota-tabela-desp th,.nota-tabela-desp td{border-bottom:1px solid #ddd;padding:3pt 2pt;text-align:left;vertical-align:top;overflow-wrap:anywhere;word-break:break-word;min-width:0;}' +
                 '.nota-itens th,.nota-tabela-desp th{font-weight:800;}' +
-                '.nota-itens th:nth-child(1),.nota-itens td:nth-child(1){width:22%;}' +
-                '.nota-itens th:nth-child(2),.nota-itens td:nth-child(2){width:56%;}' +
-                '.nota-itens th:nth-child(3),.nota-itens td:nth-child(3){width:22%;text-align:right;white-space:nowrap;}' +
+                '.nota-itens th:nth-child(1),.nota-itens td:nth-child(1){width:20%;}' +
+                '.nota-itens th:nth-child(2),.nota-itens td:nth-child(2){width:50%;}' +
+                '.nota-itens th:nth-child(3),.nota-itens td:nth-child(3){width:30%;text-align:right;white-space:nowrap;}' +
                 '.nota-tabela-desp{margin-top:4pt;}' +
                 '.nota-tabela-desp thead tr{background:#f2f2f2;}' +
                 '.nota-tabela-desp th:nth-child(1),.nota-tabela-desp td:nth-child(1){width:8%;}' +
@@ -561,12 +561,11 @@
                 tabela.style.cssText = 'width:100%;border-collapse:collapse;table-layout:fixed;display:table;';
                 var logoTd = wrap.querySelector('.nota-topo-logo');
                 var dadosTd = wrap.querySelector('.nota-topo-dados');
-                if (logoTd) logoTd.style.cssText = 'width:42%;vertical-align:middle;padding:0 10px 0 0;display:table-cell;';
-                if (dadosTd) dadosTd.style.cssText = 'width:58%;vertical-align:middle;padding:0;display:table-cell;text-align:left;font-size:9.5pt;line-height:1.3;color:#222;';
-                var img = wrap.querySelector('.nota-topo-logo img');
-                if (img) img.style.cssText = 'display:block;width:100%;max-height:110px;height:auto;object-fit:contain;object-position:left center;';
+                if (logoTd) logoTd.style.cssText = 'width:38%;vertical-align:middle;padding:0 12px 0 0;display:table-cell;';
+                if (dadosTd) dadosTd.style.cssText = 'width:62%;vertical-align:middle;padding:0;display:table-cell;text-align:left;font-size:9.5pt;line-height:1.3;color:#222;';
                 wrap.querySelectorAll('.nota-topo-dados .linha').forEach(function (ln) {
-                    ln.style.whiteSpace = 'nowrap';
+                    ln.style.whiteSpace = 'normal';
+                    ln.style.overflowWrap = 'anywhere';
                     ln.style.display = 'block';
                     ln.style.fontSize = '9pt';
                     ln.style.lineHeight = '1.3';
@@ -575,19 +574,44 @@
 
             await aguardarImagensElemento(alvo);
 
+            var imgLogo = wrap.querySelector('.nota-topo-logo img');
+            if (imgLogo) {
+                var nw = imgLogo.naturalWidth || 0;
+                var nh = imgLogo.naturalHeight || 0;
+                var maxW = 240;
+                var maxH = 70;
+                if (nw > 0 && nh > 0) {
+                    var r = Math.min(maxW / nw, maxH / nh, 1);
+                    imgLogo.style.cssText = 'display:block;width:' + Math.round(nw * r) + 'px;height:' + Math.round(nh * r) + 'px;max-width:none;max-height:none;';
+                } else {
+                    imgLogo.style.cssText = 'display:block;width:auto;height:auto;max-width:240px;max-height:70px;';
+                }
+            }
+
+            wrap.style.width = '720px';
+            wrap.style.maxWidth = '720px';
+            wrap.style.padding = '12px';
+            wrap.style.boxSizing = 'border-box';
+            alvo.style.width = '100%';
+            alvo.style.maxWidth = '100%';
+            alvo.style.boxSizing = 'border-box';
+            alvo.style.overflow = 'visible';
+            var largura = Math.max(640, Math.min(720, alvo.offsetWidth || 720));
+
             var opt = {
-                margin: [8, 8, 8, 8],
+                margin: [10, 10, 10, 10],
                 filename: nomeArq || 'ORCAMENTO.pdf',
                 image: { type: 'jpeg', quality: 0.95 },
                 html2canvas: {
-                    scale: Math.min(2, window.devicePixelRatio || 1.5),
+                    scale: 2,
                     useCORS: true,
                     allowTaint: true,
                     backgroundColor: '#ffffff',
                     logging: false,
                     scrollX: 0,
                     scrollY: 0,
-                    windowWidth: 794
+                    windowWidth: largura,
+                    width: largura
                 },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
                 pagebreak: { mode: ['css', 'legacy'] },
