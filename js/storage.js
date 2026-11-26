@@ -270,17 +270,21 @@
             var linhas = [];
             var stLinha = 'display:block;overflow:visible;line-height:1.3;color:#222;';
 
-            /* 1) Endereço completo em UMA linha (no desktop; no celular quebra via CSS) */
-            var endParts = [];
+            /* 1) Endereço: rua numa linha, cidade/CEP na seguinte (não corta o CEP) */
+            var ruaParts = [];
             var ruaNum = [e.rua, e.numero].filter(Boolean).join(', ');
             if (e.complemento) ruaNum += (ruaNum ? ' — ' : '') + e.complemento;
-            if (ruaNum) endParts.push(ruaNum);
-            if (e.bairro) endParts.push(e.bairro);
+            if (ruaNum) ruaParts.push(ruaNum);
+            if (e.bairro) ruaParts.push(e.bairro);
+            if (ruaParts.length) {
+                linhas.push('<span class="linha linha-end" style="' + stLinha + 'font-size:9pt;">' + esc(ruaParts.join(' - ')) + '</span>');
+            }
+            var cidParts = [];
             var cidUf = [e.cidade, e.estado].filter(Boolean).join('/');
-            if (cidUf) endParts.push(cidUf);
-            if (e.cep) endParts.push('CEP ' + e.cep);
-            if (endParts.length) {
-                linhas.push('<span class="linha linha-end" style="' + stLinha + 'font-size:9pt;">' + esc(endParts.join(' - ')) + '</span>');
+            if (cidUf) cidParts.push(cidUf);
+            if (e.cep) cidParts.push('CEP ' + e.cep);
+            if (cidParts.length) {
+                linhas.push('<span class="linha linha-end" style="' + stLinha + 'font-size:9pt;">' + esc(cidParts.join(' - ')) + '</span>');
             }
 
             /* 2) CNPJ + Inscrição Estadual na mesma linha */
@@ -309,11 +313,11 @@
             return '<div class="nota-topo">' +
                 '<table class="nota-topo-linha" style="width:100%;border-collapse:collapse;table-layout:fixed;margin:0;padding:0;">' +
                 '<tr>' +
-                '<td class="nota-topo-logo" style="width:38%;vertical-align:middle;padding:0 12px 0 0;">' +
+                '<td class="nota-topo-logo" style="width:46%;vertical-align:middle;padding:0 10px 0 0;">' +
                 '<img src="' + esc(logoSrc(emp)) + '" alt="' + esc((emp && emp.nome) || 'HM Centro Automotivo') + '" ' +
-                'style="display:block;width:auto;height:auto;max-width:240px;max-height:72px;object-fit:contain;object-position:left center;">' +
+                'style="display:block;width:auto;height:auto;max-width:340px;max-height:175px;object-fit:contain;object-position:left center;">' +
                 '</td>' +
-                '<td class="nota-topo-dados" style="width:62%;vertical-align:middle;padding:0;margin:0;text-align:left;' +
+                '<td class="nota-topo-dados" style="width:54%;vertical-align:middle;padding:0;margin:0;text-align:left;' +
                 'font-family:Arial,Helvetica,sans-serif;color:#222;font-size:9.5pt;line-height:1.3;">' +
                 (dados || '') +
                 '</td>' +

@@ -100,9 +100,9 @@
                 '.nota-espelho{background:#fff;color:#111;max-width:100%;overflow:visible;}' +
                 '.nota-topo{text-align:center;border-bottom:2px solid #0d3d6e;padding-bottom:8pt;margin-bottom:10pt;}' +
                 '.nota-topo-linha{width:100%;border-collapse:collapse;table-layout:fixed;}' +
-                '.nota-topo-logo{width:38%;vertical-align:middle;padding:0 10pt 0 0;}' +
-                '.nota-topo-logo img{display:block;width:auto;height:auto;max-width:240px;max-height:72px;object-fit:contain;object-position:left center;}' +
-                '.nota-topo-dados{width:62%;vertical-align:middle;text-align:left;font-size:9.5pt;line-height:1.3;color:#000;}' +
+                '.nota-topo-logo{width:46%;vertical-align:middle;padding:0 8pt 0 0;}' +
+                '.nota-topo-logo img{display:block;width:auto;height:auto;max-width:340px;max-height:175px;object-fit:contain;object-position:left center;}' +
+                '.nota-topo-dados{width:54%;vertical-align:middle;text-align:left;font-size:9.5pt;line-height:1.3;color:#000;}' +
                 '.nota-topo-dados .linha{display:block;white-space:normal;overflow-wrap:anywhere;word-break:break-word;color:#000;}' +
                 '.nota-topo-dados .linha-end{font-size:9pt;}' +
                 '.nota-topo-dados .linha-tel{font-weight:600;}' +
@@ -121,9 +121,10 @@
                 '.nota-itens,.nota-tabela-desp{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9pt;}' +
                 '.nota-itens th,.nota-itens td,.nota-tabela-desp th,.nota-tabela-desp td{border-bottom:1px solid #ddd;padding:3pt 2pt;text-align:left;vertical-align:top;overflow-wrap:anywhere;word-break:break-word;min-width:0;}' +
                 '.nota-itens th,.nota-tabela-desp th{font-weight:800;}' +
-                '.nota-itens th:nth-child(1),.nota-itens td:nth-child(1){width:20%;}' +
-                '.nota-itens th:nth-child(2),.nota-itens td:nth-child(2){width:50%;}' +
-                '.nota-itens th:nth-child(3),.nota-itens td:nth-child(3){width:30%;text-align:right;white-space:nowrap;}' +
+                '.nota-itens th:nth-child(1),.nota-itens td:nth-child(1){width:22%;}' +
+                '.nota-itens th:nth-child(2),.nota-itens td:nth-child(2){width:48%;}' +
+                '.nota-itens th:nth-child(3),.nota-itens td:nth-child(3){width:30%;text-align:right;white-space:nowrap;padding-right:8pt;}' +
+                '.nota-total,.nota-subtotais{padding-right:8pt;box-sizing:border-box;}' +
                 '.nota-tabela-desp{margin-top:4pt;}' +
                 '.nota-tabela-desp thead tr{background:#f2f2f2;}' +
                 '.nota-tabela-desp th:nth-child(1),.nota-tabela-desp td:nth-child(1){width:8%;}' +
@@ -561,8 +562,8 @@
                 tabela.style.cssText = 'width:100%;border-collapse:collapse;table-layout:fixed;display:table;';
                 var logoTd = wrap.querySelector('.nota-topo-logo');
                 var dadosTd = wrap.querySelector('.nota-topo-dados');
-                if (logoTd) logoTd.style.cssText = 'width:38%;vertical-align:middle;padding:0 12px 0 0;display:table-cell;';
-                if (dadosTd) dadosTd.style.cssText = 'width:62%;vertical-align:middle;padding:0;display:table-cell;text-align:left;font-size:9.5pt;line-height:1.3;color:#222;';
+                if (logoTd) logoTd.style.cssText = 'width:46%;vertical-align:middle;padding:0 10px 0 0;display:table-cell;';
+                if (dadosTd) dadosTd.style.cssText = 'width:54%;vertical-align:middle;padding:0;display:table-cell;text-align:left;font-size:9.5pt;line-height:1.3;color:#222;';
                 wrap.querySelectorAll('.nota-topo-dados .linha').forEach(function (ln) {
                     ln.style.whiteSpace = 'normal';
                     ln.style.overflowWrap = 'anywhere';
@@ -578,30 +579,42 @@
             if (imgLogo) {
                 var nw = imgLogo.naturalWidth || 0;
                 var nh = imgLogo.naturalHeight || 0;
-                var maxW = 240;
-                var maxH = 70;
+                var maxW = 340;
+                var maxH = 175;
                 if (nw > 0 && nh > 0) {
-                    var r = Math.min(maxW / nw, maxH / nh, 1);
-                    imgLogo.style.cssText = 'display:block;width:' + Math.round(nw * r) + 'px;height:' + Math.round(nh * r) + 'px;max-width:none;max-height:none;';
+                    var r = Math.min(maxW / nw, maxH / nh);
+                    var lw = Math.round(nw * r);
+                    var lh = Math.round(nh * r);
+                    imgLogo.style.setProperty('display', 'block', 'important');
+                    imgLogo.style.setProperty('width', lw + 'px', 'important');
+                    imgLogo.style.setProperty('height', lh + 'px', 'important');
+                    imgLogo.style.setProperty('max-width', 'none', 'important');
+                    imgLogo.style.setProperty('max-height', 'none', 'important');
+                    imgLogo.style.setProperty('object-fit', 'contain', 'important');
                 } else {
-                    imgLogo.style.cssText = 'display:block;width:auto;height:auto;max-width:240px;max-height:70px;';
+                    imgLogo.style.setProperty('width', 'auto', 'important');
+                    imgLogo.style.setProperty('height', 'auto', 'important');
+                    imgLogo.style.setProperty('max-width', '340px', 'important');
+                    imgLogo.style.setProperty('max-height', '175px', 'important');
                 }
             }
 
-            wrap.style.width = '720px';
-            wrap.style.maxWidth = '720px';
-            wrap.style.padding = '12px';
-            wrap.style.boxSizing = 'border-box';
+            /* A4 a 96dpi = 794px. Margem 0 no jsPDF: o padding interno é a margem da folha.
+               Assim o html2pdf não desenha a imagem por cima da margem e não corta o VALOR. */
+            var larguraFolha = 794;
+            wrap.style.cssText = 'position:fixed;left:0;top:0;width:' + larguraFolha + 'px;max-width:' + larguraFolha +
+                'px;padding:38px 42px 36px 38px;box-sizing:border-box;background:#fff;z-index:0;opacity:1;pointer-events:none;overflow:hidden;';
             alvo.style.width = '100%';
             alvo.style.maxWidth = '100%';
             alvo.style.boxSizing = 'border-box';
             alvo.style.overflow = 'visible';
-            var largura = Math.max(640, Math.min(720, alvo.offsetWidth || 720));
+            alvo.style.padding = '0';
+            alvo.style.margin = '0';
 
             var opt = {
-                margin: [10, 10, 10, 10],
+                margin: 0,
                 filename: nomeArq || 'ORCAMENTO.pdf',
-                image: { type: 'jpeg', quality: 0.95 },
+                image: { type: 'jpeg', quality: 0.98 },
                 html2canvas: {
                     scale: 2,
                     useCORS: true,
@@ -610,16 +623,16 @@
                     logging: false,
                     scrollX: 0,
                     scrollY: 0,
-                    windowWidth: largura,
-                    width: largura
+                    windowWidth: 1280,
+                    width: larguraFolha
                 },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                pagebreak: { mode: ['css', 'legacy'] },
+                pagebreak: { mode: ['css'] },
                 enableLinks: false
             };
 
             try {
-                var blob = await html2pdf().set(opt).from(alvo).outputPdf('blob');
+                var blob = await html2pdf().set(opt).from(wrap).outputPdf('blob');
                 return blob;
             } finally {
                 if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap);

@@ -1365,8 +1365,8 @@
             #viewerPdfBarra .btn { flex: 1 1 46%; font-size: 0.82rem; }
             #viewerPdfCorpo .nota-espelho { padding: 8px; }
             #viewerPdfCorpo .nota-grid { grid-template-columns: 1fr; }
-            #viewerPdfCorpo .nota-topo-logo { width: 38% !important; }
-            #viewerPdfCorpo .nota-topo-dados { width: 62% !important; font-size: 0.72rem !important; }
+            #viewerPdfCorpo .nota-topo-logo { width: 46% !important; }
+            #viewerPdfCorpo .nota-topo-dados { width: 54% !important; font-size: 0.72rem !important; }
             #viewerPdfCorpo .nota-itens,
             #viewerPdfCorpo .nota-tabela-desp { font-size: 0.72rem; }
             #viewerPdfCorpo .nota-tabela-desp th:nth-child(4),
@@ -1387,15 +1387,15 @@
             position: fixed !important;
             left: 0 !important;
             top: 0 !important;
-            width: 720px !important;
-            max-width: 720px !important;
+            width: 794px !important;
+            max-width: 794px !important;
             max-height: none;
-            overflow: visible;
+            overflow: hidden !important;
             background: #fff !important;
-            padding: 12px !important;
+            padding: 38px 42px 36px 38px !important;
             box-sizing: border-box !important;
-            z-index: 200 !important;
-            opacity: 0.02 !important;
+            z-index: 0 !important;
+            opacity: 1 !important;
             pointer-events: none !important;
         }
         #hmPdfRenderTemp .nota-espelho {
@@ -1417,13 +1417,13 @@
         }
         #hmPdfRenderTemp .nota-topo-logo {
             display: table-cell !important;
-            width: 38% !important;
+            width: 46% !important;
             vertical-align: middle !important;
-            padding: 0 12px 0 0 !important;
+            padding: 0 10px 0 0 !important;
         }
         #hmPdfRenderTemp .nota-topo-dados {
             display: table-cell !important;
-            width: 62% !important;
+            width: 54% !important;
             vertical-align: middle !important;
             padding: 0 !important;
             font-size: 9.5pt !important;
@@ -1433,8 +1433,8 @@
             display: block !important;
             width: auto !important;
             height: auto !important;
-            max-width: 240px !important;
-            max-height: 70px !important;
+            max-width: 340px !important;
+            max-height: 175px !important;
             object-fit: contain !important;
             object-position: left center !important;
         }
@@ -1453,14 +1453,15 @@
             box-sizing: border-box !important;
         }
         #hmPdfRenderTemp .nota-itens th:nth-child(1),
-        #hmPdfRenderTemp .nota-itens td:nth-child(1) { width: 20% !important; }
+        #hmPdfRenderTemp .nota-itens td:nth-child(1) { width: 22% !important; }
         #hmPdfRenderTemp .nota-itens th:nth-child(2),
-        #hmPdfRenderTemp .nota-itens td:nth-child(2) { width: 50% !important; }
+        #hmPdfRenderTemp .nota-itens td:nth-child(2) { width: 48% !important; }
         #hmPdfRenderTemp .nota-itens th:nth-child(3),
-        #hmPdfRenderTemp .nota-itens td:nth-child(3) { width: 30% !important; text-align: right !important; }
+        #hmPdfRenderTemp .nota-itens td:nth-child(3) { width: 30% !important; text-align: right !important; padding-right: 10px !important; }
         #hmPdfRenderTemp .nota-total,
         #hmPdfRenderTemp .nota-subtotais {
-            padding-right: 2px !important;
+            padding-right: 10px !important;
+            box-sizing: border-box !important;
         }
         #hmPdfRenderTemp .nota-sigs {
             display: table !important;
@@ -1751,21 +1752,21 @@
             padding: 0;
         }
         .nota-espelho .nota-topo-logo {
-            width: 38%;
+            width: 46%;
             vertical-align: middle;
-            padding: 0 12px 0 0;
+            padding: 0 10px 0 0;
         }
         .nota-espelho .nota-topo-logo img {
             display: block;
             width: auto;
             height: auto;
-            max-width: 240px;
-            max-height: 72px;
+            max-width: 340px;
+            max-height: 175px;
             object-fit: contain;
             object-position: left center;
         }
         .nota-espelho .nota-topo-dados {
-            width: 62%;
+            width: 54%;
             vertical-align: middle;
             color: #222;
             font-size: 9.5pt;
@@ -1889,9 +1890,10 @@
         .nota-itens th { font-weight: 800; color: #000; }
         .nota-itens.compacta { font-size: 0.88rem; }
         .nota-itens.compacta th, .nota-itens.compacta td { padding: 4px 3px; }
-        .nota-itens th:nth-child(1), .nota-itens td:nth-child(1) { width: 20%; }
-        .nota-itens th:nth-child(2), .nota-itens td:nth-child(2) { width: 50%; }
-        .nota-itens th:nth-child(3), .nota-itens td:nth-child(3) { width: 30%; text-align: right; white-space: nowrap; }
+        .nota-itens th:nth-child(1), .nota-itens td:nth-child(1) { width: 22%; }
+        .nota-itens th:nth-child(2), .nota-itens td:nth-child(2) { width: 48%; }
+        .nota-itens th:nth-child(3), .nota-itens td:nth-child(3) { width: 30%; text-align: right; white-space: nowrap; padding-right: 10px; }
+        .nota-total, .nota-subtotais { padding-right: 10px; box-sizing: border-box; }
         .nota-tabela-desp { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.88rem; margin-top: 6px; color: #000; }
         .nota-tabela-desp th, .nota-tabela-desp td { border-bottom: 1px solid #ddd; padding: 6px 4px; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: break-word; min-width: 0; }
         .nota-tabela-desp thead tr { background: #f2f2f2; }
@@ -2045,7 +2047,7 @@
                 table-layout: fixed !important;
             }
             .mirror-print-section .nota-topo-logo {
-                width: 38% !important;
+                width: 46% !important;
                 vertical-align: middle !important;
                 padding: 0 10px 0 0 !important;
             }
@@ -2053,14 +2055,14 @@
             .mirror-print-section .nota-topo img {
                 display: block !important;
                 width: auto !important;
-                max-width: 240px !important;
-                max-height: 72px !important;
+                max-width: 340px !important;
+                max-height: 175px !important;
                 height: auto !important;
                 object-fit: contain !important;
                 object-position: left center !important;
             }
             .mirror-print-section .nota-topo-dados {
-                width: 62% !important;
+                width: 54% !important;
                 vertical-align: middle !important;
                 overflow: visible !important;
                 font-size: 9.5pt !important;
