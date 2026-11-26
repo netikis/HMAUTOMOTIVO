@@ -1320,6 +1320,9 @@
             box-sizing: border-box;
             padding: 10px 12px 16px;
             overflow-x: hidden;
+            background: #fff !important;
+            color: #111 !important;
+            min-height: 200px;
         }
         #viewerPdfCorpo .nota-topo-dados .linha {
             white-space: normal;
@@ -1383,19 +1386,21 @@
             opacity: 0;
             pointer-events: none;
         }
-        #hmPdfRenderTemp {
-            position: absolute !important;
-            left: 0 !important;
+        #hmPdfRenderTemp,
+        #hmPdfIframeTemp {
+            position: fixed !important;
+            left: -12000px !important;
             top: 0 !important;
             width: 794px !important;
             max-width: 794px !important;
+            height: auto !important;
             max-height: none !important;
             overflow: visible !important;
             background: #fff !important;
             color: #111 !important;
-            padding: 36px 40px !important;
+            padding: 0 !important;
             box-sizing: border-box !important;
-            z-index: 2147483646 !important;
+            z-index: -1 !important;
             opacity: 1 !important;
             pointer-events: none !important;
             transform: none !important;

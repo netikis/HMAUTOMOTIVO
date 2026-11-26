@@ -662,6 +662,7 @@
         });
 
         function abrirNota(id) {
+            if (typeof limparRenderPdfTemp === 'function') limparRenderPdfTemp();
             sincronizarAssinaturasNoDb();
             var db = carregar();
             var a = db.atendimentos.find(function (x) { return x.id === id; });

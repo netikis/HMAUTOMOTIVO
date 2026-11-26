@@ -292,11 +292,23 @@
             });
         }
 
+        function limparRenderPdfTemp() {
+            ['hmPdfRenderTemp', 'hmPdfIframeTemp'].forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el && el.parentNode) el.parentNode.removeChild(el);
+            });
+        }
+
         function abrirViewerPdf(html, titulo) {
+            limparRenderPdfTemp();
             _htmlNotaImpressaoAtual = html || '';
             _tituloNotaImpressao = titulo || 'Espelho de Atendimento';
             var corpo = document.getElementById('viewerPdfCorpo');
-            if (corpo) corpo.innerHTML = html || '';
+            if (corpo) {
+                corpo.innerHTML = html || '';
+                corpo.style.background = '#ffffff';
+                corpo.style.color = '#111111';
+            }
             var viewer = document.getElementById('viewerPdfNota');
             if (viewer) {
                 viewer.classList.add('aberto');
@@ -306,6 +318,7 @@
         }
 
         function fecharViewerPdf() {
+            limparRenderPdfTemp();
             var viewer = document.getElementById('viewerPdfNota');
             if (viewer) {
                 viewer.classList.remove('aberto');
@@ -547,35 +560,41 @@
 
         async function gerarPdfBlobDaNota(html, nomeArq) {
             await carregarHtml2Pdf();
+            limparRenderPdfTemp();
 
-            /* Sempre renderiza cópia com cabeçalho lado a lado (não usa layout empilhado do celular) */
             var htmlFonte = html || obterHtmlNotaAtual();
-            var wrap = document.createElement('div');
-            wrap.id = 'hmPdfRenderTemp';
-            wrap.innerHTML = htmlFonte;
-            document.body.appendChild(wrap);
-            var alvo = wrap.querySelector('.nota-espelho') || wrap;
-
-            /* Reforça tabela do topo */
-            var tabela = wrap.querySelector('.nota-topo-linha');
-            if (tabela) {
-                tabela.style.cssText = 'width:100%;border-collapse:collapse;table-layout:fixed;display:table;';
-                var logoTd = wrap.querySelector('.nota-topo-logo');
-                var dadosTd = wrap.querySelector('.nota-topo-dados');
-                if (logoTd) logoTd.style.cssText = 'width:46%;vertical-align:middle;padding:0 10px 0 0;display:table-cell;';
-                if (dadosTd) dadosTd.style.cssText = 'width:54%;vertical-align:middle;padding:0;display:table-cell;text-align:left;font-size:9.5pt;line-height:1.3;color:#222;';
-                wrap.querySelectorAll('.nota-topo-dados .linha').forEach(function (ln) {
-                    ln.style.whiteSpace = 'normal';
-                    ln.style.overflowWrap = 'anywhere';
-                    ln.style.display = 'block';
-                    ln.style.fontSize = '9pt';
-                    ln.style.lineHeight = '1.3';
-                });
+            if (!htmlFonte || !String(htmlFonte).trim()) {
+                throw new Error('Nota vazia');
             }
 
+            /* Folha isolada (iframe): o body do app é flex + overflow hidden e
+               um overlay branco na tela gerava PDF e Ver nota em branco. */
+            var iframe = document.createElement('iframe');
+            iframe.id = 'hmPdfIframeTemp';
+            iframe.setAttribute('aria-hidden', 'true');
+            iframe.style.cssText = 'position:fixed;left:-12000px;top:0;width:794px;height:1600px;border:0;opacity:1;background:#fff;z-index:-1;pointer-events:none;';
+            document.body.appendChild(iframe);
+
+            var idoc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
+            if (!idoc) {
+                iframe.parentNode.removeChild(iframe);
+                throw new Error('iframe PDF');
+            }
+            idoc.open();
+            idoc.write(
+                '<!DOCTYPE html><html><head><meta charset="UTF-8">' +
+                '<style>' + cssDocumentoImpressao() +
+                'html,body{display:block!important;overflow:visible!important;height:auto!important;' +
+                'background:#fff!important;color:#000!important;width:794px!important;max-width:794px!important;}' +
+                '.barra-sair-print{display:none!important;}' +
+                '</style></head><body>' + htmlFonte + '</body></html>'
+            );
+            idoc.close();
+
+            var alvo = idoc.querySelector('.nota-espelho') || idoc.body;
             await aguardarImagensElemento(alvo);
 
-            var imgLogo = wrap.querySelector('.nota-topo-logo img');
+            var imgLogo = idoc.querySelector('.nota-topo-logo img');
             if (imgLogo) {
                 var nw = imgLogo.naturalWidth || 0;
                 var nh = imgLogo.naturalHeight || 0;
@@ -583,39 +602,19 @@
                 var maxH = 175;
                 if (nw > 0 && nh > 0) {
                     var r = Math.min(maxW / nw, maxH / nh);
-                    var lw = Math.round(nw * r);
-                    var lh = Math.round(nh * r);
-                    imgLogo.style.setProperty('display', 'block', 'important');
-                    imgLogo.style.setProperty('width', lw + 'px', 'important');
-                    imgLogo.style.setProperty('height', lh + 'px', 'important');
+                    imgLogo.style.setProperty('width', Math.round(nw * r) + 'px', 'important');
+                    imgLogo.style.setProperty('height', Math.round(nh * r) + 'px', 'important');
                     imgLogo.style.setProperty('max-width', 'none', 'important');
                     imgLogo.style.setProperty('max-height', 'none', 'important');
-                    imgLogo.style.setProperty('object-fit', 'contain', 'important');
-                } else {
-                    imgLogo.style.setProperty('width', 'auto', 'important');
-                    imgLogo.style.setProperty('height', 'auto', 'important');
-                    imgLogo.style.setProperty('max-width', '340px', 'important');
-                    imgLogo.style.setProperty('max-height', '175px', 'important');
                 }
             }
 
-            /* A4 a 96dpi = 794px. Margem 0 no jsPDF + padding interno = valores não cortam.
-               position:absolute e overflow visível: o body do app é flex+overflow hidden,
-               e isso fazia o html2canvas gerar PDF em branco. */
-            var larguraFolha = 794;
-            wrap.style.cssText = 'position:absolute;left:0;top:' + (window.scrollY || 0) +
-                'px;width:' + larguraFolha + 'px;max-width:' + larguraFolha +
-                'px;padding:36px 40px;box-sizing:border-box;background:#ffffff;color:#111;' +
-                'z-index:2147483646;opacity:1;overflow:visible;pointer-events:none;transform:none;filter:none;';
-            alvo.style.width = '100%';
-            alvo.style.maxWidth = '100%';
-            alvo.style.boxSizing = 'border-box';
-            alvo.style.overflow = 'visible';
-            alvo.style.padding = '0';
-            alvo.style.margin = '0';
-            alvo.style.background = '#ffffff';
-            alvo.style.color = '#111';
-            void wrap.offsetHeight;
+            var alt = Math.max(
+                (idoc.body && idoc.body.scrollHeight) || 0,
+                (idoc.documentElement && idoc.documentElement.scrollHeight) || 0,
+                1400
+            );
+            iframe.style.height = (alt + 40) + 'px';
 
             var opt = {
                 margin: 0,
@@ -628,39 +627,18 @@
                     backgroundColor: '#ffffff',
                     logging: false,
                     scrollX: 0,
-                    scrollY: 0,
-                    windowWidth: 1200,
-                    onclone: function (doc) {
-                        if (doc.body) {
-                            doc.body.style.display = 'block';
-                            doc.body.style.overflow = 'visible';
-                            doc.body.style.height = 'auto';
-                            doc.body.style.background = '#ffffff';
-                        }
-                        var el = doc.getElementById('hmPdfRenderTemp');
-                        if (el) {
-                            el.style.position = 'static';
-                            el.style.left = '0';
-                            el.style.top = '0';
-                            el.style.opacity = '1';
-                            el.style.overflow = 'visible';
-                            el.style.transform = 'none';
-                            el.style.display = 'block';
-                            el.style.background = '#ffffff';
-                            el.style.width = larguraFolha + 'px';
-                        }
-                    }
+                    scrollY: 0
                 },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] },
+                pagebreak: { mode: ['css', 'legacy'] },
                 enableLinks: false
             };
 
             try {
-                var blob = await html2pdf().set(opt).from(wrap).outputPdf('blob');
+                var blob = await html2pdf().set(opt).from(alvo).outputPdf('blob');
                 return blob;
             } finally {
-                if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap);
+                limparRenderPdfTemp();
             }
         }
 
