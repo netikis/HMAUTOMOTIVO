@@ -1384,19 +1384,22 @@
             pointer-events: none;
         }
         #hmPdfRenderTemp {
-            position: fixed !important;
+            position: absolute !important;
             left: 0 !important;
             top: 0 !important;
             width: 794px !important;
             max-width: 794px !important;
-            max-height: none;
-            overflow: hidden !important;
+            max-height: none !important;
+            overflow: visible !important;
             background: #fff !important;
-            padding: 38px 42px 36px 38px !important;
+            color: #111 !important;
+            padding: 36px 40px !important;
             box-sizing: border-box !important;
-            z-index: 0 !important;
+            z-index: 2147483646 !important;
             opacity: 1 !important;
             pointer-events: none !important;
+            transform: none !important;
+            filter: none !important;
         }
         #hmPdfRenderTemp .nota-espelho {
             width: 100% !important;

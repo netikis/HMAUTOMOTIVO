@@ -599,22 +599,28 @@
                 }
             }
 
-            /* A4 a 96dpi = 794px. Margem 0 no jsPDF: o padding interno é a margem da folha.
-               Assim o html2pdf não desenha a imagem por cima da margem e não corta o VALOR. */
+            /* A4 a 96dpi = 794px. Margem 0 no jsPDF + padding interno = valores não cortam.
+               position:absolute e overflow visível: o body do app é flex+overflow hidden,
+               e isso fazia o html2canvas gerar PDF em branco. */
             var larguraFolha = 794;
-            wrap.style.cssText = 'position:fixed;left:0;top:0;width:' + larguraFolha + 'px;max-width:' + larguraFolha +
-                'px;padding:38px 42px 36px 38px;box-sizing:border-box;background:#fff;z-index:0;opacity:1;pointer-events:none;overflow:hidden;';
+            wrap.style.cssText = 'position:absolute;left:0;top:' + (window.scrollY || 0) +
+                'px;width:' + larguraFolha + 'px;max-width:' + larguraFolha +
+                'px;padding:36px 40px;box-sizing:border-box;background:#ffffff;color:#111;' +
+                'z-index:2147483646;opacity:1;overflow:visible;pointer-events:none;transform:none;filter:none;';
             alvo.style.width = '100%';
             alvo.style.maxWidth = '100%';
             alvo.style.boxSizing = 'border-box';
             alvo.style.overflow = 'visible';
             alvo.style.padding = '0';
             alvo.style.margin = '0';
+            alvo.style.background = '#ffffff';
+            alvo.style.color = '#111';
+            void wrap.offsetHeight;
 
             var opt = {
                 margin: 0,
                 filename: nomeArq || 'ORCAMENTO.pdf',
-                image: { type: 'jpeg', quality: 0.98 },
+                image: { type: 'jpeg', quality: 0.95 },
                 html2canvas: {
                     scale: 2,
                     useCORS: true,
@@ -623,11 +629,30 @@
                     logging: false,
                     scrollX: 0,
                     scrollY: 0,
-                    windowWidth: 1280,
-                    width: larguraFolha
+                    windowWidth: 1200,
+                    onclone: function (doc) {
+                        if (doc.body) {
+                            doc.body.style.display = 'block';
+                            doc.body.style.overflow = 'visible';
+                            doc.body.style.height = 'auto';
+                            doc.body.style.background = '#ffffff';
+                        }
+                        var el = doc.getElementById('hmPdfRenderTemp');
+                        if (el) {
+                            el.style.position = 'static';
+                            el.style.left = '0';
+                            el.style.top = '0';
+                            el.style.opacity = '1';
+                            el.style.overflow = 'visible';
+                            el.style.transform = 'none';
+                            el.style.display = 'block';
+                            el.style.background = '#ffffff';
+                            el.style.width = larguraFolha + 'px';
+                        }
+                    }
                 },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                pagebreak: { mode: ['css'] },
+                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] },
                 enableLinks: false
             };
 
