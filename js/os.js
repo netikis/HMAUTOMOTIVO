@@ -477,7 +477,7 @@
                 '<div class="nota-campo"><span class="nota-label">Cor</span><span class="nota-valor">' + esc(a.cor || '—') + '</span></div>' +
                 '<div class="nota-campo"><span class="nota-label">Ano fab.</span><span class="nota-valor">' + esc(a.anoFabricacao || '—') + '</span></div>' +
                 '<div class="nota-campo"><span class="nota-label">Ano modelo</span><span class="nota-valor">' + esc(a.anoModelo || '—') + '</span></div>' +
-                '<div class="nota-campo full"><span class="nota-label">Chassi</span><span class="nota-valor nota-chassi">' + esc((a.chassi || '—').toUpperCase()) + '</span></div>' +
+                '<div class="nota-campo"><span class="nota-label">Chassi</span><span class="nota-valor nota-chassi">' + esc((a.chassi || '—').toUpperCase()) + '</span></div>' +
                 '</div></div>' +
                 '<div class="nota-bloco compacto"><div class="tit escuro">Oficina, Chegada' + (exp.notaSeguro ? ' &amp; Seguro' : '') + '</div><div class="nota-grid nota-grid-compacta">' +
                 ((opts.modoInternoSeguro || !exp.notaSeguro)
