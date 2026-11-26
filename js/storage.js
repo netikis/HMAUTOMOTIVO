@@ -313,11 +313,11 @@
             return '<div class="nota-topo">' +
                 '<table class="nota-topo-linha" style="width:100%;border-collapse:collapse;table-layout:fixed;margin:0;padding:0;">' +
                 '<tr>' +
-                '<td class="nota-topo-logo" style="width:46%;vertical-align:middle;padding:0 10px 0 0;">' +
+                '<td class="nota-topo-logo" style="width:42%;vertical-align:middle;padding:0 10px 0 0;">' +
                 '<img src="' + esc(logoSrc(emp)) + '" alt="' + esc((emp && emp.nome) || 'HM Centro Automotivo') + '" ' +
-                'style="display:block;width:auto;height:auto;max-width:340px;max-height:175px;object-fit:contain;object-position:left center;">' +
+                'style="display:block;width:auto;height:auto;max-width:220px;max-height:110px;object-fit:contain;object-position:left center;">' +
                 '</td>' +
-                '<td class="nota-topo-dados" style="width:54%;vertical-align:middle;padding:0;margin:0;text-align:left;' +
+                '<td class="nota-topo-dados" style="width:58%;vertical-align:middle;padding:0;margin:0;text-align:left;' +
                 'font-family:Arial,Helvetica,sans-serif;color:#222;font-size:9.5pt;line-height:1.3;">' +
                 (dados || '') +
                 '</td>' +

@@ -1367,14 +1367,14 @@
         @media (max-width: 560px) {
             #viewerPdfBarra .btn { flex: 1 1 46%; font-size: 0.82rem; }
             #viewerPdfCorpo .nota-espelho { padding: 8px; }
-            #viewerPdfCorpo .nota-grid { grid-template-columns: 1fr; }
-            #viewerPdfCorpo .nota-topo-logo { width: 46% !important; }
-            #viewerPdfCorpo .nota-topo-dados { width: 54% !important; font-size: 0.72rem !important; }
+            #viewerPdfCorpo .nota-grid { grid-template-columns: 1fr 1fr !important; }
+            #viewerPdfCorpo .nota-topo-logo { width: 42% !important; }
+            #viewerPdfCorpo .nota-topo-dados { width: 58% !important; font-size: 0.72rem !important; }
             #viewerPdfCorpo .nota-itens,
             #viewerPdfCorpo .nota-tabela-desp { font-size: 0.72rem; }
             #viewerPdfCorpo .nota-tabela-desp th:nth-child(4),
             #viewerPdfCorpo .nota-tabela-desp td:nth-child(4) { display: none; }
-            #viewerPdfCorpo .nota-sigs { grid-template-columns: 1fr; gap: 14px; }
+            #viewerPdfCorpo .nota-sigs { grid-template-columns: 1fr 1fr !important; gap: 14px; }
         }
         #printFrame {
             position: fixed;
@@ -1425,24 +1425,24 @@
         }
         #hmPdfRenderTemp .nota-topo-logo {
             display: table-cell !important;
-            width: 46% !important;
+            width: 42% !important;
             vertical-align: middle !important;
             padding: 0 10px 0 0 !important;
         }
         #hmPdfRenderTemp .nota-topo-dados {
             display: table-cell !important;
-            width: 54% !important;
+            width: 58% !important;
             vertical-align: middle !important;
             padding: 0 !important;
-            font-size: 9.5pt !important;
+            font-size: 9pt !important;
             line-height: 1.3 !important;
         }
         #hmPdfRenderTemp .nota-topo-logo img {
             display: block !important;
             width: auto !important;
             height: auto !important;
-            max-width: 340px !important;
-            max-height: 175px !important;
+            max-width: 220px !important;
+            max-height: 110px !important;
             object-fit: contain !important;
             object-position: left center !important;
         }
@@ -1760,7 +1760,7 @@
             padding: 0;
         }
         .nota-espelho .nota-topo-logo {
-            width: 46%;
+            width: 42%;
             vertical-align: middle;
             padding: 0 10px 0 0;
         }
@@ -1768,13 +1768,13 @@
             display: block;
             width: auto;
             height: auto;
-            max-width: 340px;
-            max-height: 175px;
+            max-width: 220px;
+            max-height: 110px;
             object-fit: contain;
             object-position: left center;
         }
         .nota-espelho .nota-topo-dados {
-            width: 54%;
+            width: 58%;
             vertical-align: middle;
             color: #222;
             font-size: 9.5pt;
@@ -1946,10 +1946,10 @@
         }
         .nota-sigs.compacto {
             gap: 18px;
-            margin-top: 20px;
+            margin-top: 14px;
         }
         .nota-sigs.compacto .nota-sig-espaco {
-            min-height: 80px;
+            min-height: 48px;
         }
         .nota-sigs.compacto .nota-sig-base {
             font-size: 0.8rem;
@@ -2055,7 +2055,7 @@
                 table-layout: fixed !important;
             }
             .mirror-print-section .nota-topo-logo {
-                width: 46% !important;
+                width: 42% !important;
                 vertical-align: middle !important;
                 padding: 0 10px 0 0 !important;
             }
@@ -2063,14 +2063,14 @@
             .mirror-print-section .nota-topo img {
                 display: block !important;
                 width: auto !important;
-                max-width: 340px !important;
-                max-height: 175px !important;
+                max-width: 220px !important;
+                max-height: 110px !important;
                 height: auto !important;
                 object-fit: contain !important;
                 object-position: left center !important;
             }
             .mirror-print-section .nota-topo-dados {
-                width: 54% !important;
+                width: 58% !important;
                 vertical-align: middle !important;
                 overflow: visible !important;
                 font-size: 9.5pt !important;
@@ -2379,11 +2379,15 @@
             .nota-espelho .nota-topo-logo img {
                 display: block !important;
                 width: auto !important;
-                max-width: 140px !important;
-                max-height: 56px !important;
+                max-width: 220px !important;
+                max-height: 110px !important;
                 height: auto !important;
                 object-fit: contain !important;
                 object-position: left center !important;
+            }
+            .nota-espelho .nota-grid,
+            .nota-espelho .nota-sigs {
+                grid-template-columns: 1fr 1fr !important;
             }
             .nota-espelho .nota-topo-dados .linha {
                 white-space: normal !important;
@@ -2408,7 +2412,10 @@
         @media (max-width: 560px) {
             .cards { grid-template-columns: 1fr; }
             .cards-3 { grid-template-columns: 1fr; }
-            .nota-grid, .nota-sigs { grid-template-columns: 1fr; }
+            .nota-espelho .nota-grid,
+            .nota-espelho .nota-sigs {
+                grid-template-columns: 1fr 1fr !important;
+            }
             .badge-db { display: none; }
             .col { min-width: 100%; flex: 1 1 100%; }
             .topbar-left { width: 100%; }
