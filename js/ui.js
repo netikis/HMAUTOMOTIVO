@@ -292,7 +292,7 @@
         }
 
         function limparRenderPdfTemp() {
-            ['hmPdfRenderTemp', 'hmPdfIframeTemp'].forEach(function (id) {
+            ['hmPdfRenderTemp', 'hmPdfIframeTemp', 'hmPdfPrintCss'].forEach(function (id) {
                 var el = document.getElementById(id);
                 if (el && el.parentNode) el.parentNode.removeChild(el);
             });
@@ -610,40 +610,31 @@
                 throw new Error('Nota vazia');
             }
 
-            /* Folha isolada (iframe) + corte manual por página A4.
-               O html2pdf "pagebreak" cortava VALOR na direita e desconfigurava a 2ª folha. */
-            var iframe = document.createElement('iframe');
-            iframe.id = 'hmPdfIframeTemp';
-            iframe.setAttribute('aria-hidden', 'true');
-            iframe.style.cssText = 'position:fixed;left:0;top:0;width:794px;height:1600px;border:0;opacity:1;background:#fff;z-index:-1;pointer-events:none;';
-            document.body.appendChild(iframe);
+            /* Folha no documento principal (não iframe): capturar o body do iframe
+               pelo parent cortava o lado esquerdo da nota. */
+            var host = document.createElement('div');
+            host.id = 'hmPdfRenderTemp';
+            var estilo = document.createElement('style');
+            estilo.id = 'hmPdfPrintCss';
+            estilo.textContent =
+                '#hmPdfRenderTemp .nota-espelho{background:#fff;color:#111;width:100%;max-width:100%;overflow:visible;padding:0;margin:0;}' +
+                '#hmPdfRenderTemp .nota-grid,#hmPdfRenderTemp .nota-grid-compacta{display:grid!important;grid-template-columns:1fr 1fr!important;}' +
+                '#hmPdfRenderTemp .nota-campo.full{grid-column:1/-1!important;}' +
+                '#hmPdfRenderTemp .nota-sigs,#hmPdfRenderTemp .nota-sigs.compacto{display:grid!important;grid-template-columns:1fr 1fr!important;}' +
+                '#hmPdfRenderTemp .nota-itens th:nth-child(3),#hmPdfRenderTemp .nota-itens td:nth-child(3),' +
+                '#hmPdfRenderTemp .nota-total,#hmPdfRenderTemp .nota-subtotais{padding-right:14px!important;text-align:right;}';
+            host.innerHTML = htmlFonte;
+            host.style.cssText =
+                'position:fixed;left:0;top:0;width:794px;max-width:794px;padding:30px 38px 30px 30px;' +
+                'box-sizing:border-box;background:#ffffff;color:#111;z-index:-1;opacity:1;' +
+                'overflow:visible;pointer-events:none;transform:none;filter:none;';
+            document.documentElement.appendChild(estilo);
+            document.documentElement.appendChild(host);
 
-            var idoc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
-            if (!idoc) {
-                iframe.parentNode.removeChild(iframe);
-                throw new Error('iframe PDF');
-            }
-            idoc.open();
-            idoc.write(
-                '<!DOCTYPE html><html><head><meta charset="UTF-8">' +
-                '<style>' + cssDocumentoImpressao() +
-                'html,body{display:block!important;overflow:visible!important;height:auto!important;' +
-                'background:#fff!important;color:#000!important;width:794px!important;max-width:794px!important;' +
-                'padding:8mm 10mm 8mm 8mm!important;box-sizing:border-box!important;}' +
-                '.barra-sair-print{display:none!important;}' +
-                '.nota-grid,.nota-grid-compacta{display:grid!important;grid-template-columns:1fr 1fr!important;}' +
-                '.nota-campo.full{grid-column:1/-1!important;}' +
-                '.nota-sigs,.nota-sigs.compacto{display:grid!important;grid-template-columns:1fr 1fr!important;}' +
-                '.nota-itens th:nth-child(3),.nota-itens td:nth-child(3),' +
-                '.nota-total,.nota-subtotais{padding-right:14px!important;}' +
-                '</style></head><body>' + htmlFonte + '</body></html>'
-            );
-            idoc.close();
-
-            var alvo = idoc.body;
+            var alvo = host.querySelector('.nota-espelho') || host;
             await aguardarImagensElemento(alvo);
 
-            var imgLogo = idoc.querySelector('.nota-topo-logo img');
+            var imgLogo = host.querySelector('.nota-topo-logo img');
             if (imgLogo) {
                 var nw = imgLogo.naturalWidth || 0;
                 var nh = imgLogo.naturalHeight || 0;
@@ -657,13 +648,7 @@
                     imgLogo.style.setProperty('max-height', 'none', 'important');
                 }
             }
-
-            var alt = Math.max(
-                (idoc.body && idoc.body.scrollHeight) || 0,
-                (idoc.documentElement && idoc.documentElement.scrollHeight) || 0,
-                1123
-            );
-            iframe.style.height = (alt + 48) + 'px';
+            void host.offsetHeight;
 
             try {
                 var canvas = await html2pdf().set({
@@ -675,10 +660,29 @@
                         logging: false,
                         scrollX: 0,
                         scrollY: 0,
-                        windowWidth: 794,
-                        width: 794
+                        windowWidth: 1200,
+                        onclone: function (doc) {
+                            if (doc.body) {
+                                doc.body.style.display = 'block';
+                                doc.body.style.overflow = 'visible';
+                                doc.body.style.background = '#ffffff';
+                            }
+                            var el = doc.getElementById('hmPdfRenderTemp');
+                            if (el) {
+                                el.style.position = 'static';
+                                el.style.left = '0';
+                                el.style.top = '0';
+                                el.style.opacity = '1';
+                                el.style.overflow = 'visible';
+                                el.style.transform = 'none';
+                                el.style.display = 'block';
+                                el.style.width = '794px';
+                                el.style.background = '#ffffff';
+                                el.style.zIndex = '1';
+                            }
+                        }
                     }
-                }).from(alvo).toCanvas().get('canvas');
+                }).from(host).toCanvas().get('canvas');
                 if (!canvas || !canvas.width) throw new Error('canvas PDF');
                 return blobA4DoCanvas(canvas, JsPDF);
             } finally {
