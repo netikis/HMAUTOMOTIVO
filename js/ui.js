@@ -121,10 +121,10 @@
                 '.nota-itens,.nota-tabela-desp{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9pt;}' +
                 '.nota-itens th,.nota-itens td,.nota-tabela-desp th,.nota-tabela-desp td{border-bottom:1px solid #ddd;padding:3pt 2pt;text-align:left;vertical-align:top;overflow-wrap:anywhere;word-break:break-word;min-width:0;}' +
                 '.nota-itens th,.nota-tabela-desp th{font-weight:800;}' +
-                '.nota-itens th:nth-child(1),.nota-itens td:nth-child(1){width:22%;}' +
+                '.nota-itens th:nth-child(1),.nota-itens td:nth-child(1){width:20%;}' +
                 '.nota-itens th:nth-child(2),.nota-itens td:nth-child(2){width:48%;}' +
-                '.nota-itens th:nth-child(3),.nota-itens td:nth-child(3){width:30%;text-align:right;white-space:nowrap;padding-right:8pt;}' +
-                '.nota-total,.nota-subtotais{padding-right:8pt;box-sizing:border-box;}' +
+                '.nota-itens th:nth-child(3),.nota-itens td:nth-child(3){width:32%;text-align:right;white-space:nowrap;padding-right:12pt;}' +
+                '.nota-total,.nota-subtotais{padding-right:12pt;box-sizing:border-box;}' +
                 '.nota-tabela-desp{margin-top:4pt;}' +
                 '.nota-tabela-desp thead tr{background:#f2f2f2;}' +
                 '.nota-tabela-desp th:nth-child(1),.nota-tabela-desp td:nth-child(1){width:8%;}' +
@@ -501,6 +501,50 @@
             });
         }
 
+        function carregarJsPdf() {
+            return carregarHtml2Pdf().then(function () {
+                if (window.jspdf && window.jspdf.jsPDF) return window.jspdf.jsPDF;
+                if (typeof window.jsPDF === 'function') return window.jsPDF;
+                return new Promise(function (resolve, reject) {
+                    var s = document.createElement('script');
+                    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+                    s.onload = function () {
+                        var J = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+                        if (typeof J === 'function') resolve(J);
+                        else reject(new Error('jsPDF'));
+                    };
+                    s.onerror = function () { reject(new Error('jsPDF')); };
+                    document.head.appendChild(s);
+                });
+            });
+        }
+
+        function blobA4DoCanvas(canvas, JsPDF) {
+            var pdf = new JsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+            var pageW = pdf.internal.pageSize.getWidth();
+            var pageH = pdf.internal.pageSize.getHeight();
+            var pxPorPagina = Math.max(1, Math.floor(canvas.width * pageH / pageW));
+            var y = 0;
+            var primeira = true;
+            while (y < canvas.height) {
+                var h = Math.min(pxPorPagina, canvas.height - y);
+                if (!primeira && h < 6) break;
+                var fatia = document.createElement('canvas');
+                fatia.width = canvas.width;
+                fatia.height = h;
+                var ctx = fatia.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, fatia.width, fatia.height);
+                ctx.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+                var hMm = h * pageW / canvas.width;
+                if (!primeira) pdf.addPage();
+                primeira = false;
+                pdf.addImage(fatia.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, pageW, hMm);
+                y += h;
+            }
+            return pdf.output('blob');
+        }
+
         function baixarBlobComoArquivo(blob, nomeArq) {
             /* Evita abrir aba em branco no iPhone */
             if (ehCelular()) {
@@ -558,7 +602,7 @@
         }
 
         async function gerarPdfBlobDaNota(html, nomeArq) {
-            await carregarHtml2Pdf();
+            var JsPDF = await carregarJsPdf();
             limparRenderPdfTemp();
 
             var htmlFonte = html || obterHtmlNotaAtual();
@@ -566,12 +610,12 @@
                 throw new Error('Nota vazia');
             }
 
-            /* Folha isolada (iframe): o body do app é flex + overflow hidden e
-               um overlay branco na tela gerava PDF e Ver nota em branco. */
+            /* Folha isolada (iframe) + corte manual por página A4.
+               O html2pdf "pagebreak" cortava VALOR na direita e desconfigurava a 2ª folha. */
             var iframe = document.createElement('iframe');
             iframe.id = 'hmPdfIframeTemp';
             iframe.setAttribute('aria-hidden', 'true');
-            iframe.style.cssText = 'position:fixed;left:-12000px;top:0;width:794px;height:1600px;border:0;opacity:1;background:#fff;z-index:-1;pointer-events:none;';
+            iframe.style.cssText = 'position:fixed;left:0;top:0;width:794px;height:1600px;border:0;opacity:1;background:#fff;z-index:-1;pointer-events:none;';
             document.body.appendChild(iframe);
 
             var idoc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
@@ -584,16 +628,19 @@
                 '<!DOCTYPE html><html><head><meta charset="UTF-8">' +
                 '<style>' + cssDocumentoImpressao() +
                 'html,body{display:block!important;overflow:visible!important;height:auto!important;' +
-                'background:#fff!important;color:#000!important;width:794px!important;max-width:794px!important;}' +
+                'background:#fff!important;color:#000!important;width:794px!important;max-width:794px!important;' +
+                'padding:8mm 10mm 8mm 8mm!important;box-sizing:border-box!important;}' +
                 '.barra-sair-print{display:none!important;}' +
                 '.nota-grid,.nota-grid-compacta{display:grid!important;grid-template-columns:1fr 1fr!important;}' +
                 '.nota-campo.full{grid-column:1/-1!important;}' +
                 '.nota-sigs,.nota-sigs.compacto{display:grid!important;grid-template-columns:1fr 1fr!important;}' +
+                '.nota-itens th:nth-child(3),.nota-itens td:nth-child(3),' +
+                '.nota-total,.nota-subtotais{padding-right:14px!important;}' +
                 '</style></head><body>' + htmlFonte + '</body></html>'
             );
             idoc.close();
 
-            var alvo = idoc.querySelector('.nota-espelho') || idoc.body;
+            var alvo = idoc.body;
             await aguardarImagensElemento(alvo);
 
             var imgLogo = idoc.querySelector('.nota-topo-logo img');
@@ -614,32 +661,26 @@
             var alt = Math.max(
                 (idoc.body && idoc.body.scrollHeight) || 0,
                 (idoc.documentElement && idoc.documentElement.scrollHeight) || 0,
-                1400
+                1123
             );
-            iframe.style.height = (alt + 40) + 'px';
-
-            var opt = {
-                margin: 0,
-                filename: nomeArq || 'ORCAMENTO.pdf',
-                image: { type: 'jpeg', quality: 0.95 },
-                html2canvas: {
-                    scale: 2,
-                    useCORS: true,
-                    allowTaint: true,
-                    backgroundColor: '#ffffff',
-                    logging: false,
-                    scrollX: 0,
-                    scrollY: 0,
-                    windowWidth: 794
-                },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                pagebreak: { mode: ['css', 'legacy'] },
-                enableLinks: false
-            };
+            iframe.style.height = (alt + 48) + 'px';
 
             try {
-                var blob = await html2pdf().set(opt).from(alvo).outputPdf('blob');
-                return blob;
+                var canvas = await html2pdf().set({
+                    html2canvas: {
+                        scale: 2,
+                        useCORS: true,
+                        allowTaint: true,
+                        backgroundColor: '#ffffff',
+                        logging: false,
+                        scrollX: 0,
+                        scrollY: 0,
+                        windowWidth: 794,
+                        width: 794
+                    }
+                }).from(alvo).toCanvas().get('canvas');
+                if (!canvas || !canvas.width) throw new Error('canvas PDF');
+                return blobA4DoCanvas(canvas, JsPDF);
             } finally {
                 limparRenderPdfTemp();
             }

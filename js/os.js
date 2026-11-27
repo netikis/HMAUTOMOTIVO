@@ -452,6 +452,32 @@
                 blocosExtra = '<div class="nota-bloco compacto"><div class="tit verde">Valores</div>' +
                     '<p style="color:#000;font-size:0.85rem;">Nenhum bloco de valores selecionado.</p></div>';
             }
+            /* Cliente: sem Oficina/Chegada para caber numa folha. Interno e seguro mantêm. */
+            var blocoOficinaChegada = '';
+            if (opts.modoInternoSeguro) {
+                blocoOficinaChegada =
+                    '<div class="nota-bloco compacto"><div class="tit escuro">Oficina, Chegada' +
+                    (exp.notaSeguro ? ' &amp; Seguro' : '') + '</div><div class="nota-grid nota-grid-compacta">' +
+                    '<div class="nota-campo"><span class="nota-label">Responsável</span><span class="nota-valor">' + esc(nomeResponsavelOs(a)) + '</span></div>' +
+                    '<div class="nota-campo"><span class="nota-label">Status</span><span class="nota-valor">' + esc(a.status || '—') +
+                    (a.status === 'Agendado' && a.agendadoPara ? ' · ' + esc(fmtData(a.agendadoPara)) : '') + '</span></div>' +
+                    '<div class="nota-campo"><span class="nota-label">Entrada</span><span class="nota-valor">' + esc(fmtData(a.entrada)) + '</span></div>' +
+                    '<div class="nota-campo"><span class="nota-label">Saída</span><span class="nota-valor">' + esc(fmtData(a.saida)) + '</span></div>' +
+                    (a.agendadoPara ? '<div class="nota-campo full"><span class="nota-label">Agendado para</span><span class="nota-valor">' + esc(fmtData(a.agendadoPara)) + '</span></div>' : '') +
+                    (exp.notaSeguro && a.seguradora ? '<div class="nota-campo"><span class="nota-label">Seguradora</span><span class="nota-valor">' + esc(a.seguradora) + '</span></div>' : '') +
+                    (exp.notaSeguro && a.sinistro ? '<div class="nota-campo"><span class="nota-label">Sinistro</span><span class="nota-valor">' + esc(a.sinistro) + '</span></div>' : '') +
+                    '<div class="nota-campo full"><span class="nota-label">Estado de chegada</span><span class="nota-valor">' + esc(a.estado || 'Sem observações.') + '</span></div>' +
+                    (servicosNoBlocoOficina
+                        ? '<div class="nota-campo full"><span class="nota-label">Serviços</span><span class="nota-valor" style="color:#000;font-weight:800">' + esc(a.servicos || '—') + '</span></div>'
+                        : '') +
+                    '</div></div>';
+            } else if (exp.notaSeguro && (a.seguradora || a.sinistro)) {
+                blocoOficinaChegada =
+                    '<div class="nota-bloco compacto"><div class="tit escuro">Seguro</div><div class="nota-grid nota-grid-compacta">' +
+                    (a.seguradora ? '<div class="nota-campo"><span class="nota-label">Seguradora</span><span class="nota-valor">' + esc(a.seguradora) + '</span></div>' : '') +
+                    (a.sinistro ? '<div class="nota-campo"><span class="nota-label">Sinistro</span><span class="nota-valor">' + esc(a.sinistro) + '</span></div>' : '') +
+                    '</div></div>';
+            }
             return '<div class="nota-espelho" id="notaEspelhoHtml">' +
                 htmlCabecalhoNotaEmpresa(emp,
                     '<div class="nota-sub nota-titulo-espelho"' + (exp.notaSeguro && opts.modoInternoSeguro ? ' style="color:#c0392b"' : '') + '>' +
@@ -479,22 +505,7 @@
                 '<div class="nota-campo"><span class="nota-label">Ano modelo</span><span class="nota-valor">' + esc(a.anoModelo || '—') + '</span></div>' +
                 '<div class="nota-campo"><span class="nota-label">Chassi</span><span class="nota-valor nota-chassi">' + esc((a.chassi || '—').toUpperCase()) + '</span></div>' +
                 '</div></div>' +
-                '<div class="nota-bloco compacto"><div class="tit escuro">Oficina, Chegada' + (exp.notaSeguro ? ' &amp; Seguro' : '') + '</div><div class="nota-grid nota-grid-compacta">' +
-                ((opts.modoInternoSeguro || !exp.notaSeguro)
-                    ? '<div class="nota-campo"><span class="nota-label">Responsável</span><span class="nota-valor">' + esc(nomeResponsavelOs(a)) + '</span></div>'
-                    : '') +
-                '<div class="nota-campo"><span class="nota-label">Status</span><span class="nota-valor">' + esc(a.status || '—') +
-                (a.status === 'Agendado' && a.agendadoPara ? ' · ' + esc(fmtData(a.agendadoPara)) : '') + '</span></div>' +
-                '<div class="nota-campo"><span class="nota-label">Entrada</span><span class="nota-valor">' + esc(fmtData(a.entrada)) + '</span></div>' +
-                '<div class="nota-campo"><span class="nota-label">Saída</span><span class="nota-valor">' + esc(fmtData(a.saida)) + '</span></div>' +
-                (a.agendadoPara ? '<div class="nota-campo full"><span class="nota-label">Agendado para</span><span class="nota-valor">' + esc(fmtData(a.agendadoPara)) + '</span></div>' : '') +
-                (exp.notaSeguro && a.seguradora ? '<div class="nota-campo"><span class="nota-label">Seguradora</span><span class="nota-valor">' + esc(a.seguradora) + '</span></div>' : '') +
-                (exp.notaSeguro && a.sinistro ? '<div class="nota-campo"><span class="nota-label">Sinistro</span><span class="nota-valor">' + esc(a.sinistro) + '</span></div>' : '') +
-                '<div class="nota-campo full"><span class="nota-label">Estado de chegada</span><span class="nota-valor">' + esc(a.estado || 'Sem observações.') + '</span></div>' +
-                (servicosNoBlocoOficina
-                    ? '<div class="nota-campo full"><span class="nota-label">Serviços</span><span class="nota-valor" style="color:#000;font-weight:800">' + esc(a.servicos || '—') + '</span></div>'
-                    : '') +
-                '</div></div>' +
+                blocoOficinaChegada +
                 blocoFotos +
                 blocosExtra +
                 '<div class="nota-sigs compacto">' +
