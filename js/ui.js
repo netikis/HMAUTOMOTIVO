@@ -349,90 +349,24 @@
             document.body.style.overflow = '';
         }
 
-        async function encaminharNotaAtual() {
+        function abrirDocumentoNotaParaPdf() {
             var html = obterHtmlNotaAtual();
             if (!html) {
-                toast('Abra a nota antes de encaminhar.');
+                toast('Abra a nota antes.');
                 return;
             }
+            limparRenderPdfTemp();
             _htmlNotaImpressaoAtual = html;
-            var nomeArq = await perguntarNomeArquivoPdfAsync();
-            if (!nomeArq) return;
-            var titulo = nomeArq.replace(/\.pdf$/i, '');
-            toast('Gerando PDF…');
+            toast('Na impressão, escolha "Salvar como PDF" / "Microsoft Print to PDF".');
+            executarImpressaoHtml(html);
+        }
 
-            try {
-                var blob = await gerarPdfBlobDaNota(html, nomeArq);
-                if (!blob || blob.size < 800) throw new Error('PDF vazio');
-                var arquivo = new File([blob], nomeArq, { type: 'application/pdf' });
-
-                if (navigator.share && navigator.canShare) {
-                    try {
-                        if (navigator.canShare({ files: [arquivo] })) {
-                            await navigator.share({ title: titulo, text: titulo, files: [arquivo] });
-                            toast('PDF encaminhado: ' + nomeArq);
-                            return;
-                        }
-                    } catch (errShare) {
-                        if (errShare && errShare.name === 'AbortError') return;
-                    }
-                }
-
-                /* iOS: não abrir blob em aba (fica branca). Tenta share sem canShare. */
-                if (ehCelular() && navigator.share) {
-                    try {
-                        await navigator.share({ title: titulo, text: titulo, files: [arquivo] });
-                        toast('PDF encaminhado: ' + nomeArq);
-                        return;
-                    } catch (e2) {
-                        if (e2 && e2.name === 'AbortError') return;
-                    }
-                }
-
-                if (!ehCelular()) {
-                    baixarBlobComoArquivo(blob, nomeArq);
-                    toast('PDF salvo como ' + nomeArq);
-                    return;
-                }
-                toast('Use Salvar PDF e depois anexe no WhatsApp.');
-            } catch (err) {
-                console.error(err);
-                toast('Falha ao gerar PDF. Tente de novo.');
-            }
+        async function encaminharNotaAtual() {
+            abrirDocumentoNotaParaPdf();
         }
 
         async function salvarNotaPdfArquivo() {
-            var html = obterHtmlNotaAtual();
-            if (!html) {
-                toast('Abra a nota antes de salvar.');
-                return;
-            }
-            _htmlNotaImpressaoAtual = html;
-            var nomeArq = await perguntarNomeArquivoPdfAsync();
-            if (!nomeArq) return;
-            toast('Gerando PDF…');
-            try {
-                var blob = await gerarPdfBlobDaNota(html, nomeArq);
-                if (!blob || blob.size < 800) throw new Error('PDF vazio');
-                var arquivo = new File([blob], nomeArq, { type: 'application/pdf' });
-
-                /* No celular, share = Salvar em Arquivos / Apps (evita tela branca) */
-                if (ehCelular() && navigator.share) {
-                    try {
-                        await navigator.share({ title: nomeArq, files: [arquivo] });
-                        toast('PDF pronto: ' + nomeArq);
-                        return;
-                    } catch (errShare) {
-                        if (errShare && errShare.name === 'AbortError') return;
-                    }
-                }
-
-                baixarBlobComoArquivo(blob, nomeArq);
-                toast('PDF salvo: ' + nomeArq);
-            } catch (err) {
-                console.error(err);
-                toast('Não foi possível salvar o PDF.');
-            }
+            abrirDocumentoNotaParaPdf();
         }
 
         function obterHtmlNotaAtual() {
