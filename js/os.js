@@ -674,6 +674,7 @@
 
         function abrirNota(id) {
             if (typeof limparRenderPdfTemp === 'function') limparRenderPdfTemp();
+            if (typeof garantirCssFolhaNota === 'function') garantirCssFolhaNota();
             sincronizarAssinaturasNoDb();
             var db = carregar();
             var a = db.atendimentos.find(function (x) { return x.id === id; });

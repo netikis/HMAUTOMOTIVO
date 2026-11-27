@@ -89,6 +89,68 @@
             return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
         }
 
+        function cssFolhaNota(prefixo) {
+            prefixo = prefixo || '';
+            function r(sel, body) {
+                var out = sel.split(',').map(function (s) {
+                    s = s.trim();
+                    return prefixo ? prefixo + ' ' + s : s;
+                }).join(',');
+                return out + '{' + body + '}';
+            }
+            return r('.nota-espelho', 'background:#fff;color:#111;max-width:100%;width:100%;overflow:visible;padding:0;margin:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;') +
+                r('.nota-topo', 'text-align:center;border-bottom:2px solid #0d3d6e;padding-bottom:6pt;margin-bottom:8pt;') +
+                r('.nota-topo-linha', 'width:100%;border-collapse:collapse;table-layout:fixed;display:table;') +
+                r('.nota-topo-logo', 'width:42%;vertical-align:middle;padding:0 8pt 0 0;display:table-cell;') +
+                r('.nota-topo-logo img', 'display:block;width:auto;height:auto;max-width:220px;max-height:110px;object-fit:contain;object-position:left center;') +
+                r('.nota-topo-dados', 'width:58%;vertical-align:middle;text-align:left;font-size:9pt;line-height:1.3;color:#000;display:table-cell;') +
+                r('.nota-topo-dados .linha', 'display:block;white-space:normal;overflow-wrap:anywhere;word-break:break-word;color:#000;') +
+                r('.nota-topo-dados .linha-end', 'font-size:9pt;') +
+                r('.nota-topo-dados .linha-tel', 'font-weight:600;') +
+                r('.nota-titulo-espelho', 'margin-top:8pt;margin-bottom:0;font-size:12pt;font-weight:800;color:#0d3d6e;letter-spacing:.04em;text-align:center;') +
+                r('.nota-registro', 'margin-top:4pt;text-align:center;font-size:9pt;color:#111;') +
+                r('.nota-bloco', 'margin-bottom:6pt;border:1px solid #ccc;border-radius:4px;overflow:visible;page-break-inside:auto;break-inside:auto;max-width:100%;') +
+                r('.nota-bloco .tit', 'padding:3pt 6pt;font-size:8.5pt;font-weight:800;text-transform:uppercase;color:#000;background:#fff;border-bottom:1.5pt solid #000;') +
+                r('.nota-grid,.nota-grid-compacta', 'display:grid!important;grid-template-columns:1fr 1fr!important;gap:2pt 10pt;padding:4pt 6pt;') +
+                r('.nota-campo.full', 'grid-column:1/-1;') +
+                r('.nota-grid-compacta .nota-campo', 'display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4pt;min-width:0;') +
+                r('.nota-grid-compacta .nota-label,.nota-label', 'display:inline;font-size:7.5pt;font-weight:800;text-transform:uppercase;margin:0;color:#000;') +
+                r('.nota-grid-compacta .nota-label::after', 'content:":";') +
+                r('.nota-grid-compacta .nota-valor,.nota-valor', 'display:inline;font-size:9pt;margin:0;overflow-wrap:anywhere;word-break:break-word;min-width:0;flex:1 1 auto;color:#000;') +
+                r('.nota-chassi', 'font-family:Consolas,Courier New,monospace;word-break:break-all;') +
+                r('.nota-itens,.nota-tabela-desp', 'width:100%;border-collapse:collapse;table-layout:fixed;font-size:9pt;') +
+                r('.nota-itens th,.nota-itens td,.nota-tabela-desp th,.nota-tabela-desp td', 'border-bottom:1px solid #ddd;padding:3pt 4pt;text-align:left;vertical-align:top;overflow-wrap:anywhere;word-break:break-word;min-width:0;color:#000;') +
+                r('.nota-itens th,.nota-tabela-desp th', 'font-weight:800;') +
+                r('.nota-itens th:nth-child(1),.nota-itens td:nth-child(1)', 'width:20%;') +
+                r('.nota-itens th:nth-child(2),.nota-itens td:nth-child(2)', 'width:48%;') +
+                r('.nota-itens th:nth-child(3),.nota-itens td:nth-child(3)', 'width:32%;text-align:right;white-space:nowrap;padding-right:12pt;') +
+                r('.nota-total,.nota-subtotais', 'padding-right:12pt;box-sizing:border-box;color:#000;') +
+                r('.nota-tabela-desp', 'margin-top:4pt;') +
+                r('.nota-tabela-desp thead tr', 'background:#f2f2f2;') +
+                r('.nota-tabela-desp th:nth-child(1),.nota-tabela-desp td:nth-child(1)', 'width:8%;') +
+                r('.nota-tabela-desp th:nth-child(2),.nota-tabela-desp td:nth-child(2)', 'width:18%;') +
+                r('.nota-tabela-desp th:nth-child(3),.nota-tabela-desp td:nth-child(3)', 'width:38%;') +
+                r('.nota-tabela-desp th:nth-child(4),.nota-tabela-desp td:nth-child(4)', 'width:18%;') +
+                r('.nota-tabela-desp th:nth-child(5),.nota-tabela-desp td:nth-child(5)', 'width:18%;text-align:right;font-weight:700;white-space:nowrap;') +
+                r('.nota-tabela-wrap', 'width:100%;max-width:100%;overflow:visible;') +
+                r('.nota-itens tr,.nota-tabela-desp tr', 'page-break-inside:avoid;break-inside:avoid;') +
+                r('thead', 'display:table-header-group;') +
+                r('tfoot', 'display:table-footer-group;') +
+                r('.nota-resumo-lucro', 'display:flex;flex-wrap:wrap;gap:8pt 12pt;margin-top:6pt;font-size:10pt;') +
+                r('.nota-resumo-lucro>div', 'flex:1 1 120px;min-width:0;') +
+                r('.nota-valores-pad', 'padding:6pt;') +
+                r('.nota-subtotais', 'margin-top:4pt;font-size:9pt;') +
+                r('.nota-total', 'text-align:right;font-size:11pt;font-weight:800;margin-top:4pt;') +
+                r('.nota-total-geral', 'font-size:14pt;letter-spacing:.04em;') +
+                r('.nota-sigs,.nota-sigs.compacto', 'display:grid!important;grid-template-columns:1fr 1fr!important;gap:16pt;margin-top:10pt;page-break-inside:avoid;break-inside:avoid;') +
+                r('.nota-sig', 'text-align:center;font-size:9pt;display:block;width:auto;') +
+                r('.nota-sig-espaco', 'min-height:10mm;border-bottom:1px solid #000;') +
+                r('.nota-sig-base', 'padding-top:4pt;font-weight:700;color:#000;') +
+                r('.nota-sig img', 'max-height:18mm;max-width:100%;') +
+                r('.nota-fotos', 'display:flex;flex-wrap:wrap;gap:6pt;padding:6pt;') +
+                r('.nota-fotos img', 'width:45mm;height:34mm;object-fit:cover;');
+        }
+
         function cssDocumentoImpressao() {
             return '*,*:before,*:after{box-sizing:border-box;}' +
                 'html,body{margin:0;padding:0;background:#fff;color:#000;max-width:100%;overflow:visible;height:auto;}' +
@@ -97,72 +159,30 @@
                 '.barra-sair-print button{flex:1 1 40%;min-height:44px;border:0;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;}' +
                 '.barra-sair-print .btn-fechar{background:#e74c3c;color:#fff;}' +
                 '.barra-sair-print .btn-print{background:#1e8449;color:#fff;}' +
-                '.nota-espelho{background:#fff;color:#111;max-width:100%;overflow:visible;}' +
-                '.nota-topo{text-align:center;border-bottom:2px solid #0d3d6e;padding-bottom:6pt;margin-bottom:8pt;}' +
-                '.nota-topo-linha{width:100%;border-collapse:collapse;table-layout:fixed;}' +
-                '.nota-topo-logo{width:42%;vertical-align:middle;padding:0 8pt 0 0;}' +
-                '.nota-topo-logo img{display:block;width:auto;height:auto;max-width:220px;max-height:110px;object-fit:contain;object-position:left center;}' +
-                '.nota-topo-dados{width:58%;vertical-align:middle;text-align:left;font-size:9pt;line-height:1.3;color:#000;}' +
-                '.nota-topo-dados .linha{display:block;white-space:normal;overflow-wrap:anywhere;word-break:break-word;color:#000;}' +
-                '.nota-topo-dados .linha-end{font-size:9pt;}' +
-                '.nota-topo-dados .linha-tel{font-weight:600;}' +
-                '.nota-titulo-espelho{margin-top:8pt;margin-bottom:0;font-size:12pt;font-weight:800;color:#0d3d6e;letter-spacing:.04em;text-align:center;}' +
-                '.nota-registro{margin-top:4pt;text-align:center;font-size:9pt;}' +
-                '.nota-bloco{margin-bottom:6pt;border:1px solid #ccc;border-radius:4px;overflow:visible;page-break-inside:auto;break-inside:auto;max-width:100%;}' +
-                '.nota-bloco .tit{padding:3pt 6pt;font-size:8.5pt;font-weight:800;text-transform:uppercase;color:#000;background:#fff;border-bottom:1.5pt solid #000;}' +
-                '.nota-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:2pt 10pt;padding:4pt 6pt;}' +
-                '.nota-campo.full{grid-column:1/-1;}' +
-                '.nota-grid-compacta{gap:2pt 8pt;padding:4pt 6pt;}' +
-                '.nota-grid-compacta .nota-campo{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4pt;min-width:0;}' +
-                '.nota-grid-compacta .nota-label{display:inline;font-size:7.5pt;font-weight:800;text-transform:uppercase;margin:0;}' +
-                '.nota-grid-compacta .nota-label::after{content:":";}' +
-                '.nota-grid-compacta .nota-valor{display:inline;font-size:9pt;margin:0;overflow-wrap:anywhere;word-break:break-word;min-width:0;flex:1 1 auto;}' +
-                '.nota-chassi{font-family:Consolas,Courier New,monospace;word-break:break-all;}' +
-                '.nota-itens,.nota-tabela-desp{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9pt;}' +
-                '.nota-itens th,.nota-itens td,.nota-tabela-desp th,.nota-tabela-desp td{border-bottom:1px solid #ddd;padding:3pt 2pt;text-align:left;vertical-align:top;overflow-wrap:anywhere;word-break:break-word;min-width:0;}' +
-                '.nota-itens th,.nota-tabela-desp th{font-weight:800;}' +
-                '.nota-itens th:nth-child(1),.nota-itens td:nth-child(1){width:20%;}' +
-                '.nota-itens th:nth-child(2),.nota-itens td:nth-child(2){width:48%;}' +
-                '.nota-itens th:nth-child(3),.nota-itens td:nth-child(3){width:32%;text-align:right;white-space:nowrap;padding-right:12pt;}' +
-                '.nota-total,.nota-subtotais{padding-right:12pt;box-sizing:border-box;}' +
-                '.nota-tabela-desp{margin-top:4pt;}' +
-                '.nota-tabela-desp thead tr{background:#f2f2f2;}' +
-                '.nota-tabela-desp th:nth-child(1),.nota-tabela-desp td:nth-child(1){width:8%;}' +
-                '.nota-tabela-desp th:nth-child(2),.nota-tabela-desp td:nth-child(2){width:18%;}' +
-                '.nota-tabela-desp th:nth-child(3),.nota-tabela-desp td:nth-child(3){width:38%;}' +
-                '.nota-tabela-desp th:nth-child(4),.nota-tabela-desp td:nth-child(4){width:18%;}' +
-                '.nota-tabela-desp th:nth-child(5),.nota-tabela-desp td:nth-child(5){width:18%;text-align:right;font-weight:700;white-space:nowrap;}' +
-                '.nota-tabela-wrap{width:100%;max-width:100%;overflow:visible;}' +
-                '.nota-itens tr,.nota-tabela-desp tr{page-break-inside:avoid;break-inside:avoid;}' +
-                'thead{display:table-header-group;}' +
-                'tfoot{display:table-footer-group;}' +
-                '.nota-resumo-lucro{display:flex;flex-wrap:wrap;gap:8pt 12pt;margin-top:6pt;font-size:10pt;}' +
-                '.nota-resumo-lucro>div{flex:1 1 120px;min-width:0;}' +
-                '.nota-valores-pad{padding:6pt;}' +
-                '.nota-subtotais{margin-top:4pt;font-size:9pt;}' +
-                '.nota-total{text-align:right;font-size:11pt;font-weight:800;margin-top:4pt;}' +
-                '.nota-total-geral{font-size:14pt;letter-spacing:.04em;}' +
-                '.nota-sigs{display:grid!important;grid-template-columns:1fr 1fr!important;gap:16pt;margin-top:10pt;page-break-inside:avoid;break-inside:avoid;}' +
-                '.nota-sig{text-align:center;font-size:9pt;}' +
-                '.nota-sig-espaco{min-height:10mm;border-bottom:1px solid #000;}' +
-                '.nota-sig-base{padding-top:4pt;font-weight:700;}' +
-                '.nota-sig img{max-height:18mm;max-width:100%;}' +
-                '.nota-fotos{display:flex;flex-wrap:wrap;gap:6pt;padding:6pt;}' +
-                '.nota-fotos img{width:45mm;height:34mm;object-fit:cover;}' +
+                cssFolhaNota('') +
                 '@page{size:A4;margin:10mm;}' +
                 '@media screen and (max-width:700px){' +
                 '.barra-sair-print{display:flex;}' +
-                'body{padding:8mm;padding-top:8mm;font-size:10pt;}' +
-                '.nota-grid{display:grid!important;grid-template-columns:1fr 1fr!important;}' +
-                '.nota-sigs{display:grid!important;grid-template-columns:1fr 1fr!important;}' +
-                '.nota-titulo-espelho{font-size:12pt;}' +
-                '.nota-itens,.nota-tabela-desp{font-size:9pt;}' +
+                'body{padding:8mm;font-size:10pt;}' +
                 '}' +
                 '@media print{' +
                 '.barra-sair-print{display:none!important;}' +
-                'html,body{padding:0;margin:0;height:auto;overflow:visible;}' +
+                'html,body{padding:8mm;margin:0;height:auto;overflow:visible;}' +
                 '.nota-bloco{page-break-inside:auto;break-inside:auto;overflow:visible;}' +
                 '}';
+        }
+
+        function garantirCssFolhaNota() {
+            if (document.getElementById('hmFolhaNotaCss')) return;
+            var s = document.createElement('style');
+            s.id = 'hmFolhaNotaCss';
+            s.textContent =
+                cssFolhaNota('#viewerPdfCorpo') +
+                cssFolhaNota('#modalNotaCorpo') +
+                '#viewerPdfCorpo{max-width:794px;width:100%;margin:0 auto;padding:30px 38px 30px 30px;box-sizing:border-box;background:#fff;overflow:visible;}' +
+                '#viewerPdfCorpo .nota-espelho,#modalNotaCorpo .nota-espelho{overflow:visible!important;padding:0!important;}' +
+                '#modalNotaCorpo .nota-espelho{max-width:794px;margin:0 auto;background:#fff;}';
+            document.head.appendChild(s);
         }
 
         function montarHtmlDocumentoImpressao(htmlCorpo) {
@@ -300,6 +320,7 @@
 
         function abrirViewerPdf(html, titulo) {
             limparRenderPdfTemp();
+            garantirCssFolhaNota();
             _htmlNotaImpressaoAtual = html || '';
             _tituloNotaImpressao = titulo || 'Espelho de Atendimento';
             var corpo = document.getElementById('viewerPdfCorpo');
@@ -616,13 +637,7 @@
             host.id = 'hmPdfRenderTemp';
             var estilo = document.createElement('style');
             estilo.id = 'hmPdfPrintCss';
-            estilo.textContent =
-                '#hmPdfRenderTemp .nota-espelho{background:#fff;color:#111;width:100%;max-width:100%;overflow:visible;padding:0;margin:0;}' +
-                '#hmPdfRenderTemp .nota-grid,#hmPdfRenderTemp .nota-grid-compacta{display:grid!important;grid-template-columns:1fr 1fr!important;}' +
-                '#hmPdfRenderTemp .nota-campo.full{grid-column:1/-1!important;}' +
-                '#hmPdfRenderTemp .nota-sigs,#hmPdfRenderTemp .nota-sigs.compacto{display:grid!important;grid-template-columns:1fr 1fr!important;}' +
-                '#hmPdfRenderTemp .nota-itens th:nth-child(3),#hmPdfRenderTemp .nota-itens td:nth-child(3),' +
-                '#hmPdfRenderTemp .nota-total,#hmPdfRenderTemp .nota-subtotais{padding-right:14px!important;text-align:right;}';
+            estilo.textContent = cssFolhaNota('#hmPdfRenderTemp');
             host.innerHTML = htmlFonte;
             host.style.cssText =
                 'position:fixed;left:0;top:0;width:794px;max-width:794px;padding:30px 38px 30px 30px;' +
