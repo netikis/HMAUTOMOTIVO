@@ -1657,21 +1657,17 @@
             if (atendimentoNotaAtual) imprimirNotaPdf(atendimentoNotaAtual.id, { modoInternoSeguro: false });
         });
         document.getElementById('btnNotaEncaminhar').addEventListener('click', function () {
-            if (atendimentoNotaAtual) imprimirNotaPdf(atendimentoNotaAtual.id, { modoInternoSeguro: false });
-            else encaminharNotaAtual();
+            encaminharNotaAtual();
         });
         document.getElementById('btnNotaSalvarPdf').addEventListener('click', function () {
-            if (atendimentoNotaAtual) imprimirNotaPdf(atendimentoNotaAtual.id, { modoInternoSeguro: false });
-            else salvarNotaPdfArquivo();
+            salvarNotaPdfArquivo();
         });
         document.getElementById('btnViewerFechar').addEventListener('click', fecharViewerPdf);
         document.getElementById('btnViewerEncaminhar').addEventListener('click', function () {
-            if (atendimentoNotaAtual) imprimirNotaPdf(atendimentoNotaAtual.id, { modoInternoSeguro: false });
-            else encaminharNotaAtual();
+            encaminharNotaAtual();
         });
         document.getElementById('btnViewerSalvarPdf').addEventListener('click', function () {
-            if (atendimentoNotaAtual) imprimirNotaPdf(atendimentoNotaAtual.id, { modoInternoSeguro: false });
-            else salvarNotaPdfArquivo();
+            salvarNotaPdfArquivo();
         });
         document.getElementById('btnViewerImprimir').addEventListener('click', async function () {
             if (_notaPdfPrecisaEscolherItens) {

@@ -200,6 +200,38 @@
                 '</body></html>';
         }
 
+        function montarHtmlDocumentoPdf(htmlCorpo) {
+            return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">' +
+                '<meta name="viewport" content="width=794">' +
+                '<title>' + esc(_tituloNotaImpressao || 'Espelho de Atendimento') + '</title>' +
+                '<style>' +
+                '*,*:before,*:after{box-sizing:border-box;}' +
+                'html,body{margin:0;padding:0;background:#fff;color:#000;width:794px;max-width:794px;overflow:visible;height:auto;}' +
+                'body{padding:30px 38px 30px 30px;font-family:Arial,Helvetica,sans-serif;font-size:10pt;line-height:1.25;}' +
+                cssFolhaNota('') +
+                '</style></head><body>' +
+                (htmlCorpo || '') +
+                '</body></html>';
+        }
+
+        function ajustarLogoNoDoc(doc) {
+            if (!doc) return;
+            var imgLogo = doc.querySelector('.nota-topo-logo img');
+            if (!imgLogo) return;
+            var nw = imgLogo.naturalWidth || 0;
+            var nh = imgLogo.naturalHeight || 0;
+            var maxW = 220;
+            var maxH = 110;
+            if (nw > 0 && nh > 0) {
+                var r = Math.min(maxW / nw, maxH / nh);
+                imgLogo.style.setProperty('width', Math.round(nw * r) + 'px', 'important');
+                imgLogo.style.setProperty('height', Math.round(nh * r) + 'px', 'important');
+                imgLogo.style.setProperty('max-width', 'none', 'important');
+                imgLogo.style.setProperty('max-height', 'none', 'important');
+                imgLogo.style.setProperty('object-fit', 'fill', 'important');
+            }
+        }
+
         function limparAposImpressao() {
             document.body.classList.remove('imprimindo');
             var el = document.getElementById('printNota');
@@ -349,24 +381,69 @@
             document.body.style.overflow = '';
         }
 
-        function abrirDocumentoNotaParaPdf() {
-            var html = obterHtmlNotaAtual();
-            if (!html) {
-                toast('Abra a nota antes.');
-                return;
+        async function obterHtmlParaArquivoPdf() {
+            if (typeof garantirHtmlNotaParaCliente === 'function' && atendimentoNotaAtual) {
+                return await garantirHtmlNotaParaCliente({ forcar: true, perguntarFotos: true });
             }
-            limparRenderPdfTemp();
-            _htmlNotaImpressaoAtual = html;
-            toast('Na impressão, escolha "Salvar como PDF" / "Microsoft Print to PDF".');
-            executarImpressaoHtml(html);
+            return obterHtmlNotaAtual();
         }
 
         async function encaminharNotaAtual() {
-            abrirDocumentoNotaParaPdf();
+            var html = await obterHtmlParaArquivoPdf();
+            if (!html) {
+                if (!atendimentoNotaAtual) toast('Abra a nota antes de encaminhar.');
+                return;
+            }
+            _htmlNotaImpressaoAtual = html;
+            var nomeArq = await perguntarNomeArquivoPdfAsync();
+            if (!nomeArq) return;
+            var titulo = nomeArq.replace(/\.pdf$/i, '');
+            toast('Gerando PDF…');
+            try {
+                var blob = await gerarPdfBlobDaNota(html, nomeArq);
+                if (!blob || blob.size < 800) throw new Error('PDF vazio');
+                var arquivo = new File([blob], nomeArq, { type: 'application/pdf' });
+
+                if (navigator.share) {
+                    try {
+                        var podeArq = !navigator.canShare || navigator.canShare({ files: [arquivo] });
+                        if (podeArq) {
+                            await navigator.share({ title: titulo, text: titulo, files: [arquivo] });
+                            toast('PDF encaminhado: ' + nomeArq);
+                            return;
+                        }
+                    } catch (errShare) {
+                        if (errShare && errShare.name === 'AbortError') return;
+                    }
+                }
+
+                baixarBlobComoArquivo(blob, nomeArq);
+                toast('PDF salvo. Anexe no WhatsApp: ' + nomeArq);
+            } catch (err) {
+                console.error(err);
+                toast('Falha ao gerar PDF. Tente de novo.');
+            }
         }
 
         async function salvarNotaPdfArquivo() {
-            abrirDocumentoNotaParaPdf();
+            var html = await obterHtmlParaArquivoPdf();
+            if (!html) {
+                if (!atendimentoNotaAtual) toast('Abra a nota antes de salvar.');
+                return;
+            }
+            _htmlNotaImpressaoAtual = html;
+            var nomeArq = await perguntarNomeArquivoPdfAsync();
+            if (!nomeArq) return;
+            toast('Gerando PDF…');
+            try {
+                var blob = await gerarPdfBlobDaNota(html, nomeArq);
+                if (!blob || blob.size < 800) throw new Error('PDF vazio');
+                baixarBlobComoArquivo(blob, nomeArq);
+                toast('PDF salvo: ' + nomeArq);
+            } catch (err) {
+                console.error(err);
+                toast('Falha ao gerar PDF. Tente de novo.');
+            }
         }
 
         function obterHtmlNotaAtual() {
@@ -474,6 +551,29 @@
             });
         }
 
+        function carregarHtml2Canvas() {
+            return new Promise(function (resolve, reject) {
+                if (typeof html2canvas === 'function') {
+                    resolve(html2canvas);
+                    return;
+                }
+                carregarHtml2Pdf().then(function () {
+                    if (typeof html2canvas === 'function') {
+                        resolve(html2canvas);
+                        return;
+                    }
+                    var s = document.createElement('script');
+                    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+                    s.onload = function () {
+                        if (typeof html2canvas === 'function') resolve(html2canvas);
+                        else reject(new Error('html2canvas'));
+                    };
+                    s.onerror = function () { reject(new Error('html2canvas')); };
+                    document.head.appendChild(s);
+                }).catch(reject);
+            });
+        }
+
         function blobA4DoCanvas(canvas, JsPDF) {
             var pdf = new JsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
             var pageW = pdf.internal.pageSize.getWidth();
@@ -501,22 +601,18 @@
         }
 
         function baixarBlobComoArquivo(blob, nomeArq) {
-            /* Evita abrir aba em branco no iPhone */
-            if (ehCelular()) {
-                toast('No celular use Encaminhar PDF / compartilhar.');
-                return;
-            }
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url;
             a.download = nomeArq || 'ORCAMENTO.pdf';
             a.rel = 'noopener';
+            a.style.display = 'none';
             document.body.appendChild(a);
             a.click();
             setTimeout(function () {
                 URL.revokeObjectURL(url);
                 a.remove();
-            }, 1500);
+            }, 2000);
         }
 
         function aguardarImagensElemento(el) {
@@ -558,6 +654,7 @@
 
         async function gerarPdfBlobDaNota(html, nomeArq) {
             var JsPDF = await carregarJsPdf();
+            var h2c = await carregarHtml2Canvas();
             limparRenderPdfTemp();
 
             var htmlFonte = html || obterHtmlNotaAtual();
@@ -565,73 +662,64 @@
                 throw new Error('Nota vazia');
             }
 
-            /* Folha no documento principal (não iframe): capturar o body do iframe
-               pelo parent cortava o lado esquerdo da nota. */
-            var host = document.createElement('div');
-            host.id = 'hmPdfRenderTemp';
-            var estilo = document.createElement('style');
-            estilo.id = 'hmPdfPrintCss';
-            estilo.textContent = cssFolhaNota('#hmPdfRenderTemp');
-            host.innerHTML = htmlFonte;
-            host.style.cssText =
-                'position:fixed;left:0;top:0;width:794px;max-width:794px;padding:30px 38px 30px 30px;' +
-                'box-sizing:border-box;background:#ffffff;color:#111;z-index:-1;opacity:1;' +
-                'overflow:visible;pointer-events:none;transform:none;filter:none;';
-            document.documentElement.appendChild(estilo);
-            document.documentElement.appendChild(host);
+            /* Mesmo HTML da impressão, em iframe isolado (o body do app é flex e
+               cortava/esbranquiçava a captura). html2canvas roda DENTRO do iframe
+               para não cortar a esquerda. */
+            var iframe = document.createElement('iframe');
+            iframe.id = 'hmPdfIframeTemp';
+            iframe.setAttribute('aria-hidden', 'true');
+            iframe.style.cssText =
+                'position:fixed;left:0;top:0;width:794px;min-height:1123px;height:1123px;' +
+                'border:0;opacity:0;pointer-events:none;z-index:-1;background:#fff;';
+            document.body.appendChild(iframe);
 
-            var alvo = host.querySelector('.nota-espelho') || host;
-            await aguardarImagensElemento(alvo);
-
-            var imgLogo = host.querySelector('.nota-topo-logo img');
-            if (imgLogo) {
-                var nw = imgLogo.naturalWidth || 0;
-                var nh = imgLogo.naturalHeight || 0;
-                var maxW = 220;
-                var maxH = 110;
-                if (nw > 0 && nh > 0) {
-                    var r = Math.min(maxW / nw, maxH / nh);
-                    imgLogo.style.setProperty('width', Math.round(nw * r) + 'px', 'important');
-                    imgLogo.style.setProperty('height', Math.round(nh * r) + 'px', 'important');
-                    imgLogo.style.setProperty('max-width', 'none', 'important');
-                    imgLogo.style.setProperty('max-height', 'none', 'important');
-                }
+            var idoc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
+            if (!idoc) {
+                iframe.remove();
+                throw new Error('iframe PDF');
             }
-            void host.offsetHeight;
+            idoc.open();
+            idoc.write(montarHtmlDocumentoPdf(htmlFonte));
+            idoc.close();
+
+            await new Promise(function (resolve) {
+                aguardarImagensDoc(idoc, resolve);
+            });
+            ajustarLogoNoDoc(idoc);
+
+            var h = Math.max(
+                (idoc.documentElement && idoc.documentElement.scrollHeight) || 0,
+                (idoc.body && idoc.body.scrollHeight) || 0,
+                1123
+            );
+            iframe.style.height = h + 'px';
+            iframe.contentWindow.html2canvas = h2c;
 
             try {
-                var canvas = await html2pdf().set({
-                    html2canvas: {
-                        scale: 2,
-                        useCORS: true,
-                        allowTaint: true,
-                        backgroundColor: '#ffffff',
-                        logging: false,
-                        scrollX: 0,
-                        scrollY: 0,
-                        windowWidth: 1200,
-                        onclone: function (doc) {
-                            if (doc.body) {
-                                doc.body.style.display = 'block';
-                                doc.body.style.overflow = 'visible';
-                                doc.body.style.background = '#ffffff';
-                            }
-                            var el = doc.getElementById('hmPdfRenderTemp');
-                            if (el) {
-                                el.style.position = 'static';
-                                el.style.left = '0';
-                                el.style.top = '0';
-                                el.style.opacity = '1';
-                                el.style.overflow = 'visible';
-                                el.style.transform = 'none';
-                                el.style.display = 'block';
-                                el.style.width = '794px';
-                                el.style.background = '#ffffff';
-                                el.style.zIndex = '1';
-                            }
-                        }
+                var canvas = await iframe.contentWindow.html2canvas(idoc.body, {
+                    scale: 2,
+                    useCORS: true,
+                    allowTaint: true,
+                    backgroundColor: '#ffffff',
+                    logging: false,
+                    scrollX: 0,
+                    scrollY: 0,
+                    windowWidth: 794,
+                    windowHeight: h,
+                    width: 794,
+                    height: h,
+                    x: 0,
+                    y: 0,
+                    onclone: function (clonedDoc) {
+                        clonedDoc.documentElement.style.background = '#ffffff';
+                        clonedDoc.body.style.display = 'block';
+                        clonedDoc.body.style.overflow = 'visible';
+                        clonedDoc.body.style.background = '#ffffff';
+                        clonedDoc.body.style.width = '794px';
+                        clonedDoc.body.style.margin = '0';
+                        ajustarLogoNoDoc(clonedDoc);
                     }
-                }).from(host).toCanvas().get('canvas');
+                });
                 if (!canvas || !canvas.width) throw new Error('canvas PDF');
                 return blobA4DoCanvas(canvas, JsPDF);
             } finally {
